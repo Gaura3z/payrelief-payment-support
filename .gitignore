@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Antigravity / Agent configs (optional — keep or remove)
+# .antigravity/
+# .agents/
+
+# Node (if we add build tools later)
+node_modules/
+package-lock.json
+
+# Logs
+*.log
