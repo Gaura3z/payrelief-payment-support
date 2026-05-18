@@ -1,639 +1,1267 @@
-/* ============================================
-   RAZOR-RELIEF AI — Mock Engine v3.0
-   Byte Battle Hackathon 2026 | Team Hexforce
-   ============================================
-   EN / HI / MR trilingual state machine.
-   No external APIs. Zero dependencies.
-============================================ */
+/* Razor-Relief AI
+   Team Hexforce | No-API multilingual mock engine
+   Plain JavaScript only. No network calls. No API keys.
+*/
 
-// ─── SCENARIO DATABASE ──────────────────────────
+"use strict";
 
-const SCENARIOS_DB = {
-
-  // ══════════════════════════════════════
-  //  ENGLISH
-  // ══════════════════════════════════════
+const LANG_TEXT = {
   en: {
-    issues: [
-      { icon: '🔄', label: 'Refund Not Received',    hint: 'Money not returned after cancellation',   prompt: 'My refund has not been received yet' },
-      { icon: '❌', label: 'Payment Failed / Stuck',  hint: 'Amount debited but order not confirmed',  prompt: 'My payment is stuck and showing pending' },
-      { icon: '📵', label: 'UPI / Net Banking Issue', hint: 'App error, timeout, wrong account',       prompt: 'My UPI payment is not going through' },
-      { icon: '💳', label: 'Card Declined',           hint: 'Card rejected during checkout',           prompt: 'My card was declined during payment' },
-      { icon: '🛡️', label: 'Unauthorized Transaction',hint: 'Transaction I did not make',             prompt: 'I see a transaction I did not authorise' },
-      { icon: '🏦', label: 'Settlement Delay',        hint: 'Merchant payout not received',            prompt: 'When will I receive my settlement?' },
-    ],
-    scenarios: [
-      {
-        id: 'refund',
-        keywords: ['refund','refunded','money back','return money','cashback','reverse','credited back','not returned'],
-        title: '🔄 Refund Status',
-        summary: 'Razorpay has already processed your refund. The delay is on your bank's side.',
-        steps: [
-          'Razorpay releases the refund <strong>instantly</strong> — it is out of their hands.',
-          'Your bank's standard TAT is <strong>5–7 business days</strong>. For NEFT it can be up to 10 days.',
-          'Check your bank statement — look for a credit entry from "Razorpay Refund".',
-          'If 7 days have passed with no credit, use the escalation email below.'
-        ],
-        note: '⚡ Weekends and bank holidays are not counted in the TAT.',
-        escalation: `Subject: Urgent — Refund Not Received | Payment ID: pay_XXXXXXXXXXXX
-
-To: The Nodal Officer
-Razorpay Software Private Ltd.
-
-Dear Sir/Madam,
-
-I am writing to escalate a pending refund under the RBI Ombudsman Scheme 2021.
-
-Details:
-- Payment ID: pay_XXXXXXXXXXXX
-- Amount: ₹X,XXX
-- Payment date: DD/MM/YYYY
-- Refund initiated: DD/MM/YYYY
-
-The standard TAT of 5–7 business days has elapsed with no credit to my account.
-Kindly process this within 48 hours, failing which I will file with the Banking Ombudsman.
-
-Regards,
-[Your Name] | [Registered Email] | [Phone]`,
-        nextPrompts: [
-          { label: '📵 UPI problem', prompt: 'My UPI payment is not going through' },
-          { label: '🛡️ Report fraud', prompt: 'I see a transaction I did not authorise' }
-        ],
-        category: 'refund'
-      },
-      {
-        id: 'stuck',
-        keywords: ['stuck','failed','pending','not going','timeout','error','declined','unsuccessful','deducted but','amount debited','order not','showing pending'],
-        title: '❌ Payment Stuck / Failed',
-        summary: 'Your payment hit a UPI handoff timeout. Your money is safe and will return automatically.',
-        steps: [
-          'Check your bank account. If debited, an <strong>auto-reversal happens within 24–48 hours</strong> (RBI mandate).',
-          'Screenshot the "Transaction Pending" screen — it is your proof.',
-          'Do NOT retry the payment immediately. Wait for the reversal first.',
-          'If the order is not confirmed but money is gone, the merchant must refund within <strong>T+5 days</strong> (NPCI rule).'
-        ],
-        note: '🛡️ Never share your UPI PIN or OTP with anyone claiming to help.',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 Check refund',    prompt: 'My refund has not been received yet' },
-          { label: '🛡️ Report fraud',   prompt: 'I see a transaction I did not authorise' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'upi',
-        keywords: ['upi','net banking','phonepe','gpay','paytm','neft','imps','rtgs','not going through','app error','bank app'],
-        title: '📵 UPI / Net Banking Issue',
-        summary: 'Most UPI failures are SIM or PSP handle issues — not your bank.',
-        steps: [
-          'Ensure the <strong>SIM linked to your bank</strong> is in the phone running the UPI app.',
-          'Clear cache: Settings → Apps → [Your UPI App] → Clear Cache, then retry.',
-          'Try a <strong>different UPI app</strong> (PhonePe vs GPay vs Paytm) — each uses a different PSP.',
-          'Check if your bank is under scheduled maintenance (usually 12 AM–2 AM or weekend mornings).'
-        ],
-        note: '⏰ If none of this works, wait 2 hours — NPCI auto-resolves most timeouts.',
-        escalation: null,
-        nextPrompts: [
-          { label: '❌ Payment stuck', prompt: 'My payment is stuck and showing pending' },
-          { label: '🔄 Get refund',   prompt: 'My refund has not been received yet' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'card',
-        keywords: ['card','declined','credit card','debit card','visa','mastercard','rupay','card rejected','card not working'],
-        title: '💳 Card Declined',
-        summary: 'Card declines happen due to limits, security blocks, or merchant settings — all fixable.',
-        steps: [
-          'Check if <strong>international / online transactions</strong> are enabled in your bank app or net banking.',
-          'Ensure you have not exceeded your <strong>daily online spending limit</strong>.',
-          'Try entering the card details manually instead of auto-fill.',
-          'Call your bank\'s number on the back of the card to temporarily raise the limit.'
-        ],
-        note: '💡 Most card blocks are lifted within minutes after a call to your bank.',
-        escalation: null,
-        nextPrompts: [
-          { label: '📵 Try UPI instead', prompt: 'My UPI payment is not going through' },
-          { label: '❌ Payment stuck',   prompt: 'My payment is stuck and showing pending' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'chargeback',
-        keywords: ['chargeback','dispute','unauthorized','fraud','not me','someone else','hacked','unknown transaction','i did not','didn\'t make'],
-        title: '🛡️ Unauthorized Transaction',
-        summary: 'Act within 3 days — RBI gives you ZERO liability if you report fast.',
-        steps: [
-          '🔒 <strong>Block your card/UPI immediately</strong> — call your bank\'s 24/7 helpline now.',
-          '📝 File a dispute on the payment app within <strong>24 hours</strong>.',
-          '📧 Email your bank: Subject — "Unauthorized Transaction Chargeback — [Payment ID]"',
-          '📋 File a cybercrime complaint at <strong>cybercrime.gov.in</strong> or nearest cyber police station.'
-        ],
-        note: '⚖️ RBI 2017: Report within 3 days → zero liability. 4–7 days → max ₹25,000. After 7 days → bank policy.',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 Track refund', prompt: 'My refund has not been received yet' }
-        ],
-        category: 'security'
-      },
-      {
-        id: 'settlement',
-        keywords: ['settlement','merchant','payout','when will i get','business payment','t+2','vendor','not received payment','my shop'],
-        title: '🏦 Settlement Delay',
-        summary: 'Razorpay follows a T+2 cycle — weekends and holidays don\'t count.',
-        steps: [
-          '<strong>T+0</strong>: Customer pays → Razorpay captures.',
-          '<strong>T+1</strong>: Razorpay processes and batches.',
-          '<strong>T+2</strong>: Amount credited to your bank between <strong>2 PM – 6 PM IST</strong>.',
-          'Go to Dashboard → Settlements → check for <strong>UTR number</strong> and "On Hold" flags.'
-        ],
-        note: '⚡ Need money faster? Enable Instant Settlement in your Razorpay dashboard (~0.3% fee, 30 min).',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 Refund issue', prompt: 'My refund has not been received yet' }
-        ],
-        category: 'merchant'
-      }
-    ],
-    fallback: {
-      title: '🤖 Tell me your issue',
-      summary: 'I couldn\'t pinpoint the exact problem. Here are quick safety tips:',
-      steps: [
-        '💳 Card declined? Enable online/international transactions in your bank app.',
-        '📱 UPI not working? Check if the bank-linked SIM is in the same phone.',
-        '🔐 NEVER share OTP, CVV, or UPI PIN — not even with "bank officials".',
-        '⏰ Most auto-reversals happen within 24–48 hours without any action needed.'
-      ],
-      note: 'Use the quick buttons below or type your exact issue.',
-      nextPrompts: [
-        { label: '🔄 Refund',  prompt: 'My refund has not been received yet' },
-        { label: '❌ Failed',  prompt: 'My payment is stuck and showing pending' },
-        { label: '🛡️ Fraud',  prompt: 'I see a transaction I did not authorise' }
-      ],
-      category: 'general'
-    },
-    quickActions: [
-      { label: '🔄 Refund Status',      prompt: 'My refund has not been received yet' },
-      { label: '❌ Payment Failed',      prompt: 'My payment is stuck and showing pending' },
-      { label: '📵 UPI Issue',          prompt: 'My UPI payment is not going through' },
-      { label: '🛡️ Unauthorized Txn',  prompt: 'I see a transaction I did not authorise' }
-    ],
-    ui: {
-      welcome_badge:   'Secure · Instant · Multilingual',
-      welcome_title:   'Hi, I\'m Razor-Relief.',
-      welcome_sub:     'Pick your language, tap your issue, and get a direct fix in seconds.',
-      flow_language:   'Language',
-      flow_issue:      'Issue',
-      flow_fix:        'Fix',
-      placeholder:     'Describe your payment issue...',
-      thinking:        'Analysing your issue...',
-      engine_active:   'Support Ready',
-      escalation_title:'📧 Auto-Generated Escalation Email',
-      copy:            '📋 Copy',
-      copied:          '✅ Copied',
-      confidence:      'Confidence',
-      toast_copied:    '📋 Email copied to clipboard!',
-      toast_selected:  '📋 Text selected — press Ctrl+C'
-    }
+    botName: "Razor-Relief AI",
+    greetingTitle: "Hi, I am Razor-Relief.",
+    greetingBody: "Choose your language. I will route your payment issue and create a support-ready case file.",
+    chooseIssue: "Choose your issue",
+    changeLanguage: "Change language",
+    placeholder: "Type your payment issue...",
+    send: "Send",
+    thinking: "Checking the best path...",
+    redirected: "Redirecting you to the AI chatbot...",
+    pathsReady: "Refund, UPI, card, fraud, merchant and subscription paths are ready.",
+    emailTitle: "Level 3 Nodal Officer",
+    copied: "Copied.",
+    copyFallback: "Select the text and press Ctrl+C.",
+    confidence: "confidence",
+    noApi: "No API call made.",
+    caseFileEyebrow: "AI Case File",
+    caseFileTitle: "Support-ready summary",
+    copyCase: "Copy Case",
+    caseCopied: "Case file copied.",
+    role: "Role",
+    timeline: "Timeline",
+    proof: "Proof checklist",
+    nextAction: "Next action",
+    supportSummary: "Support summary"
   },
-
-  // ══════════════════════════════════════
-  //  HINDI (हिंदी)
-  // ══════════════════════════════════════
   hi: {
-    issues: [
-      { icon: '🔄', label: 'रिफंड नहीं आया',         hint: 'कैंसल के बाद पैसे वापस नहीं आए',          prompt: 'मेरा रिफंड अभी तक नहीं आया' },
-      { icon: '❌', label: 'पेमेंट फेल / अटकी',      hint: 'पैसे कटे पर ऑर्डर कन्फर्म नहीं हुआ',      prompt: 'मेरी पेमेंट अटकी है और पेंडिंग दिख रही है' },
-      { icon: '📵', label: 'UPI / नेट बैंकिंग',      hint: 'ऐप एरर, टाइमआउट, गलत अकाउंट',            prompt: 'मेरी UPI पेमेंट नहीं हो रही' },
-      { icon: '💳', label: 'कार्ड डिक्लाइन',          hint: 'चेकआउट पर कार्ड रिजेक्ट हुआ',             prompt: 'मेरा कार्ड पेमेंट के दौरान डिक्लाइन हुआ' },
-      { icon: '🛡️', label: 'अनजान ट्रांजेक्शन',      hint: 'ऐसा लेनदेन जो मैंने नहीं किया',           prompt: 'मेरे खाते में कोई अनजान ट्रांजेक्शन है' },
-      { icon: '🏦', label: 'सेटलमेंट में देरी',        hint: 'मर्चेंट के पैसे नहीं मिले',                prompt: 'मेरा सेटलमेंट कब मिलेगा?' },
-    ],
-    scenarios: [
-      {
-        id: 'refund',
-        keywords: ['refund','रिफंड','पैसे वापस','पैसा वापस','वापसी','कैशबैक','रिवर्स','नहीं आया','नहीं मिला'],
-        title: '🔄 रिफंड स्टेटस',
-        summary: 'Razorpay ने रिफंड प्रोसेस कर दिया है — अब देरी आपके बैंक की तरफ से है।',
-        steps: [
-          'Razorpay रिफंड <strong>तुरंत</strong> रिलीज कर देता है — यह उनके पास नहीं रहता।',
-          'आपके बैंक का TAT <strong>5–7 कार्य दिवस</strong> है। NEFT में 10 दिन तक लग सकते हैं।',
-          'बैंक स्टेटमेंट चेक करें — "Razorpay Refund" नाम से क्रेडिट एंट्री देखें।',
-          '7 दिन बाद भी क्रेडिट नहीं? नीचे दिया एस्केलेशन ईमेल भेजें।'
-        ],
-        note: '⚡ वीकेंड और बैंक हॉलिडे TAT में नहीं गिने जाते।',
-        escalation: `विषय: तत्काल — रिफंड प्राप्त नहीं | Payment ID: pay_XXXXXXXXXXXX
+    botName: "Razor-Relief AI",
+    greetingTitle: "नमस्ते, मैं Razor-Relief हूँ।",
+    greetingBody: "भाषा चुनिए। मैं आपकी पेमेंट समस्या को सही रास्ते पर ले जाऊँगा और सपोर्ट के लिए केस फाइल बनाऊँगा।",
+    chooseIssue: "अपनी समस्या चुनिए",
+    changeLanguage: "भाषा बदलें",
+    placeholder: "अपनी पेमेंट समस्या लिखिए...",
+    send: "भेजें",
+    thinking: "सही समाधान खोज रहा हूँ...",
+    redirected: "आपको AI चैटबॉट पर ले जा रहा हूँ...",
+    pathsReady: "रिफंड, UPI, कार्ड, फ्रॉड, मर्चेंट और सब्सक्रिप्शन विकल्प तैयार हैं।",
+    emailTitle: "लेवल 3 नोडल अधिकारी",
+    copied: "कॉपी हो गया।",
+    copyFallback: "टेक्स्ट चुनकर Ctrl+C दबाएँ।",
+    confidence: "विश्वसनीयता",
+    noApi: "कोई API कॉल नहीं किया गया।",
+    caseFileEyebrow: "AI केस फाइल",
+    caseFileTitle: "सपोर्ट के लिए तैयार सारांश",
+    copyCase: "केस कॉपी करें",
+    caseCopied: "केस फाइल कॉपी हो गई।",
+    role: "भूमिका",
+    timeline: "समय-सीमा",
+    proof: "जरूरी प्रमाण",
+    nextAction: "अगला कदम",
+    supportSummary: "सपोर्ट सारांश"
+  },
+  mr: {
+    botName: "Razor-Relief AI",
+    greetingTitle: "नमस्कार, मी Razor-Relief आहे.",
+    greetingBody: "भाषा निवडा. मी तुमची पेमेंट समस्या योग्य मार्गाने सोडवायला मदत करेन आणि सपोर्टसाठी केस फाइल तयार करेन.",
+    chooseIssue: "तुमची समस्या निवडा",
+    changeLanguage: "भाषा बदला",
+    placeholder: "तुमची पेमेंट समस्या लिहा...",
+    send: "पाठवा",
+    thinking: "योग्य उपाय शोधत आहे...",
+    redirected: "तुम्हाला AI चॅटबॉटकडे नेत आहे...",
+    pathsReady: "रिफंड, UPI, कार्ड, फसवणूक, व्यापारी आणि सबस्क्रिप्शन पर्याय तयार आहेत.",
+    emailTitle: "लेव्हल 3 नोडल अधिकारी",
+    copied: "कॉपी झाले.",
+    copyFallback: "मजकूर निवडून Ctrl+C दाबा.",
+    confidence: "विश्वासार्हता",
+    noApi: "कोणताही API कॉल केलेला नाही.",
+    caseFileEyebrow: "AI केस फाइल",
+    caseFileTitle: "सपोर्टसाठी तयार सारांश",
+    copyCase: "केस कॉपी करा",
+    caseCopied: "केस फाइल कॉपी झाली.",
+    role: "भूमिका",
+    timeline: "वेळापत्रक",
+    proof: "आवश्यक पुरावे",
+    nextAction: "पुढील कृती",
+    supportSummary: "सपोर्ट सारांश"
+  }
+};
 
-सेवा में: नोडल ऑफिसर
-Razorpay Software Private Ltd.
+const COMMON_PROOF = {
+  customer: {
+    en: ["Payment ID", "UTR or bank reference", "Amount and date", "Order ID", "Bank debit screenshot"],
+    hi: ["पेमेंट आईडी", "यूटीआर या बैंक रेफरेंस", "राशि और तारीख", "ऑर्डर आईडी", "बैंक डेबिट स्क्रीनशॉट"],
+    mr: ["पेमेंट आयडी", "UTR किंवा बँक रेफरन्स", "रक्कम आणि तारीख", "ऑर्डर आयडी", "बँक डेबिट स्क्रीनशॉट"]
+  },
+  merchant: {
+    en: ["Settlement ID", "UTR if generated", "Payment ID", "Dashboard screenshot", "KYC/on-hold reason"],
+    hi: ["सेटलमेंट आईडी", "यूटीआर अगर बना हो", "पेमेंट आईडी", "डैशबोर्ड स्क्रीनशॉट", "KYC/on-hold कारण"],
+    mr: ["सेटलमेंट आयडी", "UTR तयार झाला असल्यास", "पेमेंट आयडी", "डॅशबोर्ड स्क्रीनशॉट", "KYC/on-hold कारण"]
+  }
+};
 
-महोदय/महोदया,
-
-मैं RBI Ombudsman Scheme 2021 के तहत एक लंबित रिफंड एस्केलेट कर रहा/रही हूँ।
-
-विवरण:
-- Payment ID: pay_XXXXXXXXXXXX
-- राशि: ₹X,XXX
-- भुगतान तिथि: DD/MM/YYYY
-- रिफंड शुरू: DD/MM/YYYY
-
-मानक TAT पूरा होने के बाद भी क्रेडिट नहीं हुआ।
-कृपया 48 घंटों में प्रोसेस करें, अन्यथा Banking Ombudsman में शिकायत करूँगा/गी।
-
-सादर,
-[नाम] | [ईमेल] | [फोन]`,
-        nextPrompts: [
-          { label: '📵 UPI समस्या', prompt: 'मेरी UPI पेमेंट नहीं हो रही' },
-          { label: '🛡️ फ्रॉड रिपोर्ट', prompt: 'मेरे खाते में कोई अनजान ट्रांजेक्शन है' }
-        ],
-        category: 'refund'
-      },
-      {
-        id: 'stuck',
-        keywords: ['stuck','अटक','फेल','पेंडिंग','नहीं हो रहा','टाइमआउट','एरर','कट गया','पैसा कट गया','ऑर्डर नहीं','पेमेंट नहीं'],
-        title: '❌ पेमेंट फेल / अटकी',
-        summary: 'UPI टाइमआउट की वजह से पेमेंट अटकी। पैसे सेफ हैं, अपने आप वापस आएंगे।',
-        steps: [
-          'बैंक अकाउंट चेक करें। पैसे कटे हैं तो <strong>24–48 घंटों में ऑटो-रिवर्स</strong> होंगे (RBI नियम)।',
-          '"Transaction Pending" स्क्रीन का स्क्रीनशॉट लें — यह आपका सबूत है।',
-          'तुरंत दोबारा पेमेंट न करें — पहले रिवर्सल का इंतजार करें।',
-          'ऑर्डर कन्फर्म नहीं, पैसे कट गए? मर्चेंट को <strong>T+5 दिनों में रिफंड देना जरूरी है</strong> (NPCI)।'
-        ],
-        note: '🛡️ कभी भी UPI PIN या OTP किसी को न बताएं — चाहे वो खुद को बैंक अधिकारी बताए।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड देखें',   prompt: 'मेरा रिफंड अभी तक नहीं आया' },
-          { label: '🛡️ फ्रॉड रिपोर्ट', prompt: 'मेरे खाते में कोई अनजान ट्रांजेक्शन है' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'upi',
-        keywords: ['upi','नेट बैंकिंग','phonepe','gpay','paytm','नहीं हो रही','ऐप एरर','नहीं चल रहा'],
-        title: '📵 UPI / नेट बैंकिंग समस्या',
-        summary: 'ज्यादातर UPI फेलियर SIM या PSP हैंडल की समस्या होती है — बैंक की नहीं।',
-        steps: [
-          'आपके <strong>बैंक से लिंक SIM</strong> उसी फोन में होनी चाहिए जिसमें UPI ऐप है।',
-          'Cache साफ करें: Settings → Apps → [UPI App] → Clear Cache, फिर ट्राई करें।',
-          'दूसरी UPI ऐप ट्राई करें (PhonePe vs GPay vs Paytm) — हर एक का PSP अलग है।',
-          'बैंक का मेंटेनेंस चेक करें (अक्सर रात 12–2 बजे या वीकेंड सुबह)।'
-        ],
-        note: '⏰ अगर कुछ काम नहीं आया — 2 घंटे रुकें। NPCI ज्यादातर टाइमआउट अपने आप ठीक करता है।',
-        escalation: null,
-        nextPrompts: [
-          { label: '❌ पेमेंट अटकी', prompt: 'मेरी पेमेंट अटकी है और पेंडिंग दिख रही है' },
-          { label: '🔄 रिफंड चाहिए', prompt: 'मेरा रिफंड अभी तक नहीं आया' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'card',
-        keywords: ['card','कार्ड','डिक्लाइन','क्रेडिट कार्ड','डेबिट कार्ड','रिजेक्ट','काम नहीं'],
-        title: '💳 कार्ड डिक्लाइन',
-        summary: 'कार्ड डिक्लाइन — लिमिट, सिक्योरिटी ब्लॉक, या मर्चेंट सेटिंग की वजह से।',
-        steps: [
-          'बैंक ऐप में <strong>ऑनलाइन / इंटरनेशनल ट्रांजेक्शन</strong> चेक करें — ऐक्टिव होना चाहिए।',
-          'अपनी <strong>डेली ऑनलाइन स्पेंडिंग लिमिट</strong> चेक करें।',
-          'ऑटोफिल की जगह कार्ड डिटेल मैन्युअली टाइप करके ट्राई करें।',
-          'कार्ड के पीछे के नंबर पर कॉल करके बैंक से लिमिट बढ़वाएं।'
-        ],
-        note: '💡 ज्यादातर ब्लॉक बैंक को कॉल करने के कुछ मिनटों में हट जाते हैं।',
-        escalation: null,
-        nextPrompts: [
-          { label: '📵 UPI ट्राई करें', prompt: 'मेरी UPI पेमेंट नहीं हो रही' },
-          { label: '❌ पेमेंट अटकी',   prompt: 'मेरी पेमेंट अटकी है और पेंडिंग दिख रही है' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'chargeback',
-        keywords: ['chargeback','चार्जबैक','धोखाधड़ी','फ्रॉड','अनधिकृत','मैंने नहीं किया','हैक','अजनबी','अनजान'],
-        title: '🛡️ अनजान ट्रांजेक्शन',
-        summary: '3 दिन में रिपोर्ट करें — RBI देता है ज़ीरो देनदारी।',
-        steps: [
-          '🔒 <strong>तुरंत कार्ड/UPI ब्लॉक करें</strong> — बैंक की 24/7 हेल्पलाइन अभी कॉल करें।',
-          '📝 पेमेंट ऐप में <strong>24 घंटों के अंदर</strong> विवाद दर्ज करें।',
-          '📧 बैंक को ईमेल करें: "Unauthorized Transaction Chargeback — [Payment ID]"',
-          '📋 <strong>cybercrime.gov.in</strong> पर या नजदीकी साइबर पुलिस स्टेशन में शिकायत दर्ज करें।'
-        ],
-        note: '⚖️ RBI 2017: 3 दिन में रिपोर्ट → ज़ीरो देनदारी। 4–7 दिन → अधिकतम ₹25,000। 7 दिन बाद → बैंक पॉलिसी।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड ट्रैक करें', prompt: 'मेरा रिफंड अभी तक नहीं आया' }
-        ],
-        category: 'security'
-      },
-      {
-        id: 'settlement',
-        keywords: ['settlement','सेटलमेंट','मर्चेंट','पेआउट','कब मिलेगा','दुकान','वेंडर'],
-        title: '🏦 सेटलमेंट में देरी',
-        summary: 'Razorpay T+2 चक्र फॉलो करता है — वीकेंड और छुट्टियाँ नहीं गिनती।',
-        steps: [
-          '<strong>T+0</strong>: कस्टमर पे करता है → Razorpay कैप्चर करता है।',
-          '<strong>T+1</strong>: Razorpay बैच प्रोसेस करता है।',
-          '<strong>T+2</strong>: राशि आपके बैंक में <strong>दोपहर 2–6 बजे</strong> क्रेडिट होती है।',
-          'Dashboard → Settlements → <strong>UTR नंबर</strong> और "On Hold" फ्लैग चेक करें।'
-        ],
-        note: '⚡ जल्दी चाहिए? Razorpay Dashboard में Instant Settlement ऐक्टिव करें (~0.3% फीस, 30 मिनट)।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड समस्या', prompt: 'मेरा रिफंड अभी तक नहीं आया' }
-        ],
-        category: 'merchant'
-      }
-    ],
-    fallback: {
-      title: '🤖 अपनी समस्या बताएं',
-      summary: 'मैं सटीक समस्या नहीं पकड़ पाया। कुछ जरूरी सुझाव:',
-      steps: [
-        '💳 कार्ड डिक्लाइन? बैंक ऐप में ऑनलाइन ट्रांजेक्शन ऐक्टिव करें।',
-        '📱 UPI नहीं चल रहा? बैंक से लिंक SIM उसी फोन में होनी चाहिए।',
-        '🔐 OTP, CVV, UPI PIN कभी किसी को न बताएं।',
-        '⏰ ज्यादातर ऑटो-रिवर्सल 24–48 घंटों में हो जाता है।'
-      ],
-      note: 'नीचे के बटन दबाएं या अपनी समस्या टाइप करें।',
-      nextPrompts: [
-        { label: '🔄 रिफंड',  prompt: 'मेरा रिफंड अभी तक नहीं आया' },
-        { label: '❌ फेल',    prompt: 'मेरी पेमेंट अटकी है और पेंडिंग दिख रही है' },
-        { label: '🛡️ फ्रॉड', prompt: 'मेरे खाते में कोई अनजान ट्रांजेक्शन है' }
-      ],
-      category: 'general'
+const SCENARIOS = [
+  {
+    id: "refund",
+    role: "customer",
+    badge: "Refund",
+    accent: "yellow",
+    canEscalate: true,
+    keywords: ["refund", "refunded", "money back", "return money", "cashback", "reversal", "paisa wapas", "paise wapas", "refund nahi", "refund aaya nahi", "रिफंड", "नहीं मिला", "पैसा वापस", "पैसे वापस", "परत", "मिळालेला नाही", "मिळाला नाही", "रिफंड मिळाला"],
+    labels: {
+      en: "Refund not received",
+      hi: "रिफंड नहीं मिला",
+      mr: "रिफंड मिळाला नाही"
     },
-    quickActions: [
-      { label: '🔄 रिफंड स्टेटस',     prompt: 'मेरा रिफंड अभी तक नहीं आया' },
-      { label: '❌ पेमेंट फेल',        prompt: 'मेरी पेमेंट अटकी है और पेंडिंग दिख रही है' },
-      { label: '📵 UPI समस्या',        prompt: 'मेरी UPI पेमेंट नहीं हो रही' },
-      { label: '🛡️ अनजान ट्रांजेक्शन', prompt: 'मेरे खाते में कोई अनजान ट्रांजेक्शन है' }
-    ],
-    ui: {
-      welcome_badge:   'सुरक्षित · तुरंत · बहुभाषी',
-      welcome_title:   'नमस्ते, मैं Razor-Relief हूँ।',
-      welcome_sub:     'भाषा चुनें, समस्या टैप करें, सेकंडों में सीधा समाधान पाएं।',
-      flow_language:   'भाषा',
-      flow_issue:      'समस्या',
-      flow_fix:        'समाधान',
-      placeholder:     'अपनी भुगतान समस्या लिखें...',
-      thinking:        'विश्लेषण कर रहे हैं...',
-      engine_active:   'सपोर्ट तैयार',
-      escalation_title:'📧 ऑटो-जनरेटेड एस्केलेशन ईमेल',
-      copy:            '📋 कॉपी',
-      copied:          '✅ कॉपी हुआ',
-      confidence:      'कॉन्फिडेंस',
-      toast_copied:    '📋 ईमेल क्लिपबोर्ड पर कॉपी!',
-      toast_selected:  '📋 टेक्स्ट सेलेक्ट — Ctrl+C दबाएं'
+    prompt: {
+      en: "My refund is stuck and I have not received my money back",
+      hi: "मेरा रिफंड अभी तक नहीं मिला है",
+      mr: "माझा रिफंड अजून मिळालेला नाही"
+    },
+    response: {
+      en: {
+        title: "Refund delay",
+        summary: "Normal refund credit usually takes 5-7 business days. Some bank rails can take longer.",
+        steps: ["Check refund initiated date and Payment ID.", "Search bank statement for Razorpay, refund, reversal, or merchant name.", "If 7 business days are crossed, generate the escalation email."],
+        timeline: "Wait 5-7 business days, then escalate with the proof set.",
+        nextAction: "Generate escalation email",
+        supportSummary: "My refund has not been credited yet. Payment ID: [pay_xxx], amount: Rs [amount], payment date: [date], refund date: [date]. Please confirm bank reference/ARN/UTR and final credit status."
+      },
+      hi: {
+        title: "रिफंड में देरी",
+        summary: "सामान्य रिफंड बैंक खाते में आने में आमतौर पर 5-7 कार्य दिवस ले सकता है।",
+        steps: ["रिफंड शुरू होने की तारीख और पेमेंट आईडी जाँचें।", "बैंक स्टेटमेंट में Razorpay, refund, reversal या मर्चेंट का नाम खोजें।", "अगर 7 कार्य दिवस पूरे हो चुके हैं, तो एस्केलेशन ईमेल तैयार करें।"],
+        timeline: "5-7 कार्य दिवस प्रतीक्षा करें, फिर प्रमाणों के साथ एस्केलेट करें।",
+        nextAction: "एस्केलेशन ईमेल बनाएँ",
+        supportSummary: "मेरा रिफंड अभी तक क्रेडिट नहीं हुआ है। पेमेंट आईडी: [pay_xxx], राशि: Rs [amount], पेमेंट तारीख: [date], रिफंड तारीख: [date]। कृपया बैंक रेफरेंस/ARN/UTR और अंतिम क्रेडिट स्थिति बताएं।"
+      },
+      mr: {
+        title: "रिफंडमध्ये विलंब",
+        summary: "सामान्य रिफंड बँक खात्यात येण्यासाठी साधारणपणे 5-7 कामकाजाचे दिवस लागू शकतात.",
+        steps: ["रिफंड सुरू झाल्याची तारीख आणि पेमेंट आयडी तपासा.", "बँक स्टेटमेंटमध्ये Razorpay, refund, reversal किंवा व्यापाऱ्याचे नाव शोधा.", "7 कामकाजाचे दिवस पूर्ण झाले असतील, तर एस्केलेशन ईमेल तयार करा."],
+        timeline: "5-7 कामकाजाचे दिवस प्रतीक्षा करा, नंतर पुराव्यांसह एस्केलेट करा.",
+        nextAction: "एस्केलेशन ईमेल तयार करा",
+        supportSummary: "माझा रिफंड अजून क्रेडिट झालेला नाही. पेमेंट आयडी: [pay_xxx], रक्कम: Rs [amount], पेमेंट तारीख: [date], रिफंड तारीख: [date]. कृपया बँक रेफरन्स/ARN/UTR आणि अंतिम क्रेडिट स्थिती कळवा."
+      }
     }
   },
-
-  // ══════════════════════════════════════
-  //  MARATHI (मराठी)
-  // ══════════════════════════════════════
-  mr: {
-    issues: [
-      { icon: '🔄', label: 'रिफंड मिळाला नाही',      hint: 'कॅन्सल केल्यावर पैसे परत नाहीत',         prompt: 'माझा रिफंड अजून आला नाही' },
-      { icon: '❌', label: 'पेमेंट फेल / अडकलेले',   hint: 'पैसे कट झाले पण ऑर्डर नाही',             prompt: 'माझे पेमेंट अडकले आहे' },
-      { icon: '📵', label: 'UPI / नेट बँकिंग',       hint: 'ऐप एरर, टाइमआउट, चुकीचे खाते',          prompt: 'माझे UPI पेमेंट होत नाही' },
-      { icon: '💳', label: 'कार्ड डिक्लाइन',          hint: 'चेकआउटवर कार्ड नाकारले',                prompt: 'माझे कार्ड पेमेंटच्या वेळी डिक्लाइन झाले' },
-      { icon: '🛡️', label: 'अनधिकृत व्यवहार',        hint: 'मी न केलेला व्यवहार',                   prompt: 'माझ्या खात्यात एक अनोळखी व्यवहार आहे' },
-      { icon: '🏦', label: 'सेटलमेंट उशीर',           hint: 'व्यापाऱ्याचे पैसे मिळाले नाहीत',        prompt: 'माझे सेटलमेंट कधी मिळेल?' },
-    ],
-    scenarios: [
-      {
-        id: 'refund',
-        keywords: ['refund','रिफंड','पैसे परत','परतावा','परत','मिळाला नाही','नाही आला','पैसे कट'],
-        title: '🔄 रिफंड स्टेटस',
-        summary: 'Razorpay ने रिफंड प्रोसेस केला आहे — आता उशीर तुमच्या बँकेच्या बाजूने आहे।',
-        steps: [
-          'Razorpay रिफंड <strong>लगेच</strong> सोडतो — तो त्यांच्याकडे नसतो।',
-          'तुमच्या बँकेचा TAT <strong>5–7 कार्यदिवस</strong> आहे। NEFT साठी 10 दिवस लागू शकतात।',
-          'बँक स्टेटमेंट तपासा — "Razorpay Refund" नावाने क्रेडिट एंट्री पाहा।',
-          '7 दिवसांनंतरही क्रेडिट नाही? खाली दिलेला एस्केलेशन ईमेल पाठवा।'
-        ],
-        note: '⚡ वीकेंड आणि बँक सुट्ट्या TAT मध्ये मोजल्या जात नाहीत।',
-        escalation: `विषय: तातडीचे — रिफंड मिळाले नाही | Payment ID: pay_XXXXXXXXXXXX
-
-प्रति: नोडल ऑफिसर
-Razorpay Software Private Ltd.
-
-महोदय/महोदया,
-
-RBI Ombudsman Scheme 2021 अंतर्गत मी एक प्रलंबित रिफंड एस्केलेट करत आहे।
-
-तपशील:
-- Payment ID: pay_XXXXXXXXXXXX
-- रक्कम: ₹X,XXX
-- पेमेंट तारीख: DD/MM/YYYY
-- रिफंड सुरू: DD/MM/YYYY
-
-मानक TAT संपूनही खात्यात रक्कम जमा झाली नाही।
-कृपया 48 तासांत प्रोसेस करावे, अन्यथा Banking Ombudsman कडे तक्रार करेन।
-
-आभार,
-[नाव] | [ईमेल] | [फोन]`,
-        nextPrompts: [
-          { label: '📵 UPI समस्या',  prompt: 'माझे UPI पेमेंट होत नाही' },
-          { label: '🛡️ फ्रॉड नोंद', prompt: 'माझ्या खात्यात एक अनोळखी व्यवहार आहे' }
-        ],
-        category: 'refund'
-      },
-      {
-        id: 'stuck',
-        keywords: ['stuck','अडकले','फेल','पेंडिंग','होत नाही','टाइमआउट','एरर','पैसे कट झाले','ऑर्डर नाही','पेमेंट अडकले'],
-        title: '❌ पेमेंट फेल / अडकलेले',
-        summary: 'UPI टाइमआउटमुळे पेमेंट अडकले. पैसे सुरक्षित आहेत, आपोआप परत येतील.',
-        steps: [
-          'बँक खाते तपासा। पैसे कापले असतील तर <strong>24–48 तासांत ऑटो-रिव्हर्स</strong> होतील (RBI नियम)।',
-          '"Transaction Pending" स्क्रीनचा स्क्रीनशॉट घ्या — हा तुमचा पुरावा आहे।',
-          'लगेच पुन्हा पेमेंट करू नका — आधी रिव्हर्सलची वाट पाहा।',
-          'ऑर्डर कन्फर्म नाही, पैसे गेले? व्यापाऱ्याने <strong>T+5 दिवसांत रिफंड देणे बंधनकारक</strong> आहे (NPCI)।'
-        ],
-        note: '🛡️ OTP, CVV किंवा UPI PIN कधीही कोणाला देऊ नका — "बँक अधिकारी" म्हणणाऱ्यालाही नाही।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड तपासा',  prompt: 'माझा रिफंड अजून आला नाही' },
-          { label: '🛡️ फ्रॉड नोंद',   prompt: 'माझ्या खात्यात एक अनोळखी व्यवहार आहे' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'upi',
-        keywords: ['upi','नेट बँकिंग','phonepe','gpay','paytm','होत नाही','ऐप एरर','काम नाही'],
-        title: '📵 UPI / नेट बँकिंग समस्या',
-        summary: 'बहुतेक UPI अयशस्वी SIM किंवा PSP हँडल समस्या असते — बँकेची नाही।',
-        steps: [
-          'तुमच्या <strong>बँकेशी लिंक SIM</strong> ती फोनमध्येच असणे आवश्यक आहे जिथे UPI ऐप आहे।',
-          'Cache साफ करा: Settings → Apps → [UPI App] → Clear Cache, नंतर पुन्हा प्रयत्न करा।',
-          'दुसरी UPI ऐप वापरा (PhonePe vs GPay vs Paytm) — प्रत्येकाचा PSP वेगळा असतो।',
-          'बँकेचे देखभाल वेळापत्रक तपासा (सहसा रात्री 12–2 वा. किंवा वीकेंड सकाळी)।'
-        ],
-        note: '⏰ कुठलेही काम आले नाही — 2 तास थांबा। NPCI बहुतेक टाइमआउट आपोआप दुरुस्त करतो।',
-        escalation: null,
-        nextPrompts: [
-          { label: '❌ पेमेंट अडकले', prompt: 'माझे पेमेंट अडकले आहे' },
-          { label: '🔄 रिफंड हवे',    prompt: 'माझा रिफंड अजून आला नाही' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'card',
-        keywords: ['card','कार्ड','डिक्लाइन','क्रेडिट कार्ड','डेबिट कार्ड','नाकारले','काम नाही'],
-        title: '💳 कार्ड डिक्लाइन',
-        summary: 'कार्ड डिक्लाइन — मर्यादा, सुरक्षा ब्लॉक किंवा व्यापारी सेटिंगमुळे।',
-        steps: [
-          'बँक ऐपमध्ये <strong>ऑनलाइन / आंतरराष्ट्रीय व्यवहार</strong> तपासा — चालू असणे आवश्यक आहे।',
-          'तुमची <strong>दैनिक ऑनलाइन खर्च मर्यादा</strong> तपासा।',
-          'ऑटोफिलऐवजी कार्ड तपशील मॅन्युअली टाइप करून प्रयत्न करा।',
-          'कार्डच्या मागील नंबरवर कॉल करून बँकेकडून मर्यादा वाढवून घ्या।'
-        ],
-        note: '💡 बहुतेक ब्लॉक बँकेला कॉल केल्यानंतर काही मिनिटांत उठतात।',
-        escalation: null,
-        nextPrompts: [
-          { label: '📵 UPI वापरा',    prompt: 'माझे UPI पेमेंट होत नाही' },
-          { label: '❌ पेमेंट अडकले', prompt: 'माझे पेमेंट अडकले आहे' }
-        ],
-        category: 'technical'
-      },
-      {
-        id: 'chargeback',
-        keywords: ['chargeback','चार्जबॅक','फसवणूक','फ्रॉड','अनधिकृत','मी नाही','हॅक','अनोळखी','माहीत नाही'],
-        title: '🛡️ अनधिकृत व्यवहार',
-        summary: '3 दिवसांत तक्रार करा — RBI देतो शून्य देयता।',
-        steps: [
-          '🔒 <strong>लगेच कार्ड/UPI ब्लॉक करा</strong> — बँकेची 24/7 हेल्पलाइन आत्ताच कॉल करा।',
-          '📝 पेमेंट ऐपमध्ये <strong>24 तासांत</strong> विवाद नोंदवा।',
-          '📧 बँकेला ईमेल करा: "Unauthorized Transaction Chargeback — [Payment ID]"',
-          '📋 <strong>cybercrime.gov.in</strong> वर किंवा जवळच्या सायबर पोलीस स्टेशनमध्ये तक्रार नोंदवा।'
-        ],
-        note: '⚖️ RBI 2017: 3 दिवसांत नोंद → शून्य देयता। 4–7 दिवस → कमाल ₹25,000। 7 नंतर → बँक धोरण।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड ट्रॅक करा', prompt: 'माझा रिफंड अजून आला नाही' }
-        ],
-        category: 'security'
-      },
-      {
-        id: 'settlement',
-        keywords: ['settlement','सेटलमेंट','मर्चंट','पेआउट','कधी मिळेल','दुकान','vendor'],
-        title: '🏦 सेटलमेंट उशीर',
-        summary: 'Razorpay T+2 चक्र पाळतो — वीकेंड आणि सुट्ट्या मोजत नाहीत।',
-        steps: [
-          '<strong>T+0</strong>: ग्राहक पे करतो → Razorpay कॅप्चर करतो।',
-          '<strong>T+1</strong>: Razorpay बॅच प्रोसेस करतो।',
-          '<strong>T+2</strong>: रक्कम तुमच्या बँकेत <strong>दु. 2–6 वाजता</strong> जमा होते।',
-          'Dashboard → Settlements → <strong>UTR नंबर</strong> आणि "On Hold" फ्लॅग तपासा।'
-        ],
-        note: '⚡ लवकर हवे? Razorpay Dashboard मध्ये Instant Settlement चालू करा (~0.3% शुल्क, 30 मिनिटे)।',
-        escalation: null,
-        nextPrompts: [
-          { label: '🔄 रिफंड समस्या', prompt: 'माझा रिफंड अजून आला नाही' }
-        ],
-        category: 'merchant'
-      }
-    ],
-    fallback: {
-      title: '🤖 तुमची समस्या सांगा',
-      summary: 'नक्की समस्या ओळखता आली नाही. काही महत्त्वाच्या सूचना:',
-      steps: [
-        '💳 कार्ड डिक्लाइन? बँक ऐपमध्ये ऑनलाइन व्यवहार चालू करा।',
-        '📱 UPI चालत नाही? बँकेशी लिंक SIM त्याच फोनमध्ये असणे आवश्यक।',
-        '🔐 OTP, CVV, UPI PIN कधीच कोणाला देऊ नका।',
-        '⏰ बहुतेक ऑटो-रिव्हर्सल 24–48 तासांत होते।'
-      ],
-      note: 'खाली बटणे दाबा किंवा तुमची समस्या टाइप करा।',
-      nextPrompts: [
-        { label: '🔄 रिफंड',  prompt: 'माझा रिफंड अजून आला नाही' },
-        { label: '❌ फेल',    prompt: 'माझे पेमेंट अडकले आहे' },
-        { label: '🛡️ फ्रॉड', prompt: 'माझ्या खात्यात एक अनोळखी व्यवहार आहे' }
-      ],
-      category: 'general'
+  {
+    id: "failed",
+    role: "customer",
+    badge: "Failed",
+    accent: "cyan",
+    canEscalate: false,
+    keywords: ["failed", "stuck", "pending", "timeout", "debited", "deducted", "order not", "not confirmed", "paisa kat gaya", "paise kat gaye", "order nahi", "amount cut", "paise katle", "order milala nahi", "पैसा कट", "पैसा कट गया", "पैसे कट", "पैसे कटले", "ऑर्डर नहीं", "कन्फर्म नहीं", "कन्फर्म झाला नाही", "ऑर्डर मिळाला नाही", "अडकले"],
+    labels: {
+      en: "Money debited, order failed",
+      hi: "पैसा कटा, ऑर्डर नहीं मिला",
+      mr: "पैसे कटले, ऑर्डर मिळाला नाही"
     },
-    quickActions: [
-      { label: '🔄 रिफंड स्टेटस',    prompt: 'माझा रिफंड अजून आला नाही' },
-      { label: '❌ पेमेंट फेल',       prompt: 'माझे पेमेंट अडकले आहे' },
-      { label: '📵 UPI समस्या',       prompt: 'माझे UPI पेमेंट होत नाही' },
-      { label: '🛡️ अनधिकृत व्यवहार', prompt: 'माझ्या खात्यात एक अनोळखी व्यवहार आहे' }
-    ],
-    ui: {
-      welcome_badge:   'सुरक्षित · त्वरित · बहुभाषिक',
-      welcome_title:   'नमस्कार, मी Razor-Relief आहे.',
-      welcome_sub:     'भाषा निवडा, समस्या टॅप करा, सेकंदांत थेट उपाय मिळवा.',
-      flow_language:   'भाषा',
-      flow_issue:      'समस्या',
-      flow_fix:        'उपाय',
-      placeholder:     'तुमची पेमेंट समस्या लिहा...',
-      thinking:        'विश्लेषण करत आहे...',
-      engine_active:   'सपोर्ट तयार',
-      escalation_title:'📧 ऑटो-जनरेटेड एस्केलेशन ईमेल',
-      copy:            '📋 कॉपी',
-      copied:          '✅ कॉपी झाले',
-      confidence:      'कॉन्फिडन्स',
-      toast_copied:    '📋 ईमेल क्लिपबोर्डवर कॉपी!',
-      toast_selected:  '📋 मजकूर निवडला — Ctrl+C दाबा'
+    prompt: {
+      en: "Amount debited but order not confirmed",
+      hi: "पैसा कट गया लेकिन ऑर्डर कन्फर्म नहीं हुआ",
+      mr: "पैसे कटले पण ऑर्डर कन्फर्म झाला नाही"
+    },
+    response: {
+      en: {
+        title: "UPI handoff timeout",
+        summary: "Bank debit happened, but merchant confirmation did not finish.",
+        steps: ["Do not retry immediately from the same bank app.", "Save screenshot of debit, UTR, and failed order page.", "Wait 24-48 hours for auto-reversal, then contact merchant if needed."],
+        timeline: "Wait 24-48 hours for auto-reversal before repeating payment.",
+        nextAction: "Track reversal and share proof with merchant",
+        supportSummary: "Amount was debited but order was not confirmed. UTR: [UTR], amount: Rs [amount], time: [time]. Please confirm whether the payment was captured or initiate reversal/refund."
+      },
+      hi: {
+        title: "UPI हैंडऑफ टाइमआउट",
+        summary: "बैंक से पैसा कट गया, लेकिन मर्चेंट की पुष्टि पूरी नहीं हुई।",
+        steps: ["उसी बैंक ऐप से तुरंत दोबारा पेमेंट न करें।", "डेबिट स्क्रीनशॉट, UTR और फेल्ड ऑर्डर पेज सुरक्षित रखें।", "24-48 घंटे ऑटो-रिवर्सल के लिए प्रतीक्षा करें, फिर जरूरत हो तो मर्चेंट से संपर्क करें।"],
+        timeline: "दोबारा पेमेंट करने से पहले 24-48 घंटे ऑटो-रिवर्सल की प्रतीक्षा करें।",
+        nextAction: "रिवर्सल ट्रैक करें और मर्चेंट को प्रमाण भेजें",
+        supportSummary: "राशि कट गई है, लेकिन ऑर्डर कन्फर्म नहीं हुआ। UTR: [UTR], राशि: Rs [amount], समय: [time]। कृपया बताएं कि पेमेंट कैप्चर हुआ है या रिवर्सल/रिफंड शुरू करें।"
+      },
+      mr: {
+        title: "UPI हँडऑफ टाइमआउट",
+        summary: "बँकेतून पैसे कटले, पण व्यापाऱ्याकडील पुष्टी पूर्ण झाली नाही.",
+        steps: ["त्याच बँक अॅपमधून लगेच पुन्हा पेमेंट करू नका.", "डेबिट स्क्रीनशॉट, UTR आणि फेल्ड ऑर्डर पेज जतन करा.", "24-48 तास ऑटो-रिव्हर्सलची प्रतीक्षा करा, मग गरज असल्यास व्यापाऱ्याशी संपर्क करा."],
+        timeline: "पुन्हा पेमेंट करण्यापूर्वी 24-48 तास ऑटो-रिव्हर्सलची प्रतीक्षा करा.",
+        nextAction: "रिव्हर्सल ट्रॅक करा आणि व्यापाऱ्याला पुरावे पाठवा",
+        supportSummary: "रक्कम डेबिट झाली आहे, पण ऑर्डर कन्फर्म झालेला नाही. UTR: [UTR], रक्कम: Rs [amount], वेळ: [time]. कृपया पेमेंट कॅप्चर झाले आहे का ते कळवा किंवा रिव्हर्सल/रिफंड सुरू करा."
+      }
+    }
+  },
+  {
+    id: "upi",
+    role: "customer",
+    badge: "UPI",
+    accent: "cyan",
+    canEscalate: false,
+    keywords: ["upi", "gpay", "google pay", "phonepe", "paytm", "bhim", "pin", "collect request", "upi app", "psp", "यूपीआई", "पिन", "फोनपे", "पेटीएम"],
+    labels: {
+      en: "UPI app issue",
+      hi: "UPI ऐप समस्या",
+      mr: "UPI अॅप समस्या"
+    },
+    prompt: {
+      en: "My UPI payment is not going through",
+      hi: "मेरी UPI पेमेंट नहीं हो रही है",
+      mr: "माझे UPI पेमेंट होत नाही"
+    },
+    response: {
+      en: {
+        title: "UPI app route issue",
+        summary: "Usually this is SIM, bank server, or PSP app routing.",
+        steps: ["Confirm bank-linked SIM is active in this phone.", "Try another UPI app once, not repeated retries.", "If bank server is down, wait 30-60 minutes."],
+        timeline: "Try one controlled retry after 30-60 minutes.",
+        nextAction: "Verify SIM, app, and bank server status",
+        supportSummary: "UPI payment is not going through. Bank-linked mobile: [yes/no], app: [app], error shown: [error]. Please check PSP/bank server routing."
+      },
+      hi: {
+        title: "UPI ऐप रूट समस्या",
+        summary: "अक्सर यह SIM, बैंक सर्वर या UPI ऐप रूटिंग की समस्या होती है।",
+        steps: ["बैंक से जुड़ा SIM इसी फोन में सक्रिय है या नहीं, जाँचें।", "एक बार दूसरा UPI ऐप आज़माएँ, बार-बार retry न करें।", "अगर बैंक सर्वर डाउन है, तो 30-60 मिनट प्रतीक्षा करें।"],
+        timeline: "30-60 मिनट बाद एक नियंत्रित retry करें।",
+        nextAction: "SIM, ऐप और बैंक सर्वर स्थिति जाँचें",
+        supportSummary: "UPI पेमेंट नहीं हो रही है। बैंक से जुड़ा मोबाइल: [हाँ/नहीं], ऐप: [app], दिखी हुई त्रुटि: [error]। कृपया PSP/बैंक सर्वर रूटिंग जाँचें।"
+      },
+      mr: {
+        title: "UPI अॅप रूट समस्या",
+        summary: "बहुतेक वेळा ही SIM, बँक सर्व्हर किंवा UPI अॅप रूटिंगची समस्या असते.",
+        steps: ["बँकेशी जोडलेला SIM याच फोनमध्ये सक्रिय आहे का ते तपासा.", "एकदा दुसरे UPI अॅप वापरून पाहा; वारंवार retry करू नका.", "बँक सर्व्हर बंद असल्यास 30-60 मिनिटे प्रतीक्षा करा."],
+        timeline: "30-60 मिनिटांनी एक नियंत्रित retry करा.",
+        nextAction: "SIM, अॅप आणि बँक सर्व्हर स्थिती तपासा",
+        supportSummary: "UPI पेमेंट होत नाही. बँकेशी जोडलेला मोबाइल: [होय/नाही], अॅप: [app], दिसलेली त्रुटी: [error]. कृपया PSP/बँक सर्व्हर रूटिंग तपासा."
+      }
+    }
+  },
+  {
+    id: "duplicate",
+    role: "customer",
+    badge: "Duplicate",
+    accent: "pink",
+    canEscalate: false,
+    keywords: ["duplicate", "twice", "twice for one order", "one order", "debited twice", "double", "2 times", "two times", "do baar", "do baar paisa", "ek order", "double debit", "dobaara", "don vela", "don vela paise", "दो बार", "दो बार पैसा", "एक ऑर्डर", "डबल", "दोन वेळा", "दोन वेळा पैसे", "एका ऑर्डरसाठी", "दुप्पट"],
+    labels: {
+      en: "Double debit",
+      hi: "दो बार पैसा कटा",
+      mr: "दोन वेळा पैसे कटले"
+    },
+    prompt: {
+      en: "My account was debited twice for one order",
+      hi: "एक ऑर्डर के लिए दो बार पैसा कट गया",
+      mr: "एका ऑर्डरसाठी दोन वेळा पैसे कटले"
+    },
+    response: {
+      en: {
+        title: "Duplicate debit",
+        summary: "One successful charge should map to one order. Extra debit should reverse or refund.",
+        steps: ["Collect both UTRs and timestamps.", "Check if merchant created one order or two orders.", "Ask merchant to refund the extra successful payment."],
+        timeline: "Ask merchant immediately; if extra debit is pending, wait 24-48 hours.",
+        nextAction: "Share both UTRs with merchant support",
+        supportSummary: "One order was charged twice. UTR 1: [UTR], UTR 2: [UTR], amount: Rs [amount]. Please map both payments and refund the duplicate charge."
+      },
+      hi: {
+        title: "डुप्लीकेट डेबिट",
+        summary: "एक ऑर्डर के लिए एक ही सफल पेमेंट मान्य होती है। अतिरिक्त डेबिट रिवर्स या रिफंड होना चाहिए।",
+        steps: ["दोनों UTR और समय नोट करें।", "जाँचें कि मर्चेंट ने एक ऑर्डर बनाया या दो।", "अतिरिक्त सफल पेमेंट के रिफंड के लिए मर्चेंट से कहें।"],
+        timeline: "मर्चेंट से तुरंत संपर्क करें; अगर अतिरिक्त डेबिट pending है तो 24-48 घंटे प्रतीक्षा करें।",
+        nextAction: "दोनों UTR मर्चेंट सपोर्ट को भेजें",
+        supportSummary: "एक ऑर्डर के लिए दो बार पैसा कटा है। UTR 1: [UTR], UTR 2: [UTR], राशि: Rs [amount]। कृपया दोनों पेमेंट मैप करके डुप्लीकेट चार्ज रिफंड करें।"
+      },
+      mr: {
+        title: "डुप्लीकेट डेबिट",
+        summary: "एका ऑर्डरसाठी एकच यशस्वी पेमेंट वैध असते. अतिरिक्त डेबिट रिव्हर्स किंवा रिफंड व्हायला हवे.",
+        steps: ["दोन्ही UTR आणि वेळ नोंदवा.", "व्यापाऱ्याने एक ऑर्डर तयार केली की दोन, तपासा.", "अतिरिक्त यशस्वी पेमेंटचा रिफंड व्यापाऱ्याकडे मागा."],
+        timeline: "व्यापाऱ्याशी लगेच संपर्क करा; अतिरिक्त डेबिट pending असल्यास 24-48 तास प्रतीक्षा करा.",
+        nextAction: "दोन्ही UTR व्यापारी सपोर्टला पाठवा",
+        supportSummary: "एका ऑर्डरसाठी दोन वेळा पैसे कटले आहेत. UTR 1: [UTR], UTR 2: [UTR], रक्कम: Rs [amount]. कृपया दोन्ही पेमेंट मॅप करून डुप्लीकेट चार्ज रिफंड करा."
+      }
+    }
+  },
+  {
+    id: "settlement",
+    role: "merchant",
+    badge: "Settlement",
+    accent: "green",
+    canEscalate: false,
+    keywords: ["settlement", "payout", "merchant", "t+2", "utr", "vendor", "business", "on hold", "settled", "settlement delay", "सेटलमेंट", "पेआउट", "व्यवसाय", "व्यापारी", "उशिरा"],
+    labels: {
+      en: "Merchant settlement",
+      hi: "मर्चेंट सेटलमेंट",
+      mr: "व्यापारी सेटलमेंट"
+    },
+    prompt: {
+      en: "My Razorpay settlement is delayed for my business",
+      hi: "मेरे व्यापार का सेटलमेंट देर से आ रहा है",
+      mr: "माझ्या व्यवसायाचे सेटलमेंट उशिरा येत आहे"
+    },
+    response: {
+      en: {
+        title: "T+2 settlement cycle",
+        summary: "T is transaction day. Many merchant payouts land around T+2 working days.",
+        steps: ["Open Dashboard > Settlements and check status.", "Look for UTR, on-hold reason, or KYC alert.", "If UTR exists, check with bank using that UTR."],
+        timeline: "Check T+2 working-day window, then investigate hold/UTR.",
+        nextAction: "Check settlement timeline and UTR",
+        supportSummary: "Settlement is delayed for merchant account. Settlement ID: [setl_xxx], amount: Rs [amount], expected date: [date]. Please confirm UTR or on-hold reason."
+      },
+      hi: {
+        title: "T+2 सेटलमेंट चक्र",
+        summary: "T का अर्थ ट्रांजैक्शन का दिन है। कई मर्चेंट पेआउट T+2 कार्य दिवसों के आसपास आते हैं।",
+        steps: ["Dashboard > Settlements में status जाँचें।", "UTR, on-hold कारण या KYC alert देखें।", "अगर UTR मौजूद है, तो उसी UTR से बैंक में जाँच करें।"],
+        timeline: "T+2 कार्य-दिवस की सीमा जाँचें, फिर hold/UTR की जाँच करें।",
+        nextAction: "सेटलमेंट timeline और UTR देखें",
+        supportSummary: "मर्चेंट अकाउंट का सेटलमेंट देर से आ रहा है। सेटलमेंट आईडी: [setl_xxx], राशि: Rs [amount], अपेक्षित तारीख: [date]। कृपया UTR या on-hold कारण बताएं।"
+      },
+      mr: {
+        title: "T+2 सेटलमेंट चक्र",
+        summary: "T म्हणजे व्यवहाराचा दिवस. अनेक व्यापारी पेआउट T+2 कामकाजाच्या दिवसांच्या आसपास येतात.",
+        steps: ["Dashboard > Settlements मध्ये status तपासा.", "UTR, on-hold कारण किंवा KYC alert पहा.", "UTR असल्यास, त्याच UTR ने बँकेत चौकशी करा."],
+        timeline: "T+2 कामकाजाच्या दिवसांची मर्यादा तपासा, नंतर hold/UTR तपासा.",
+        nextAction: "सेटलमेंट timeline आणि UTR तपासा",
+        supportSummary: "व्यापारी खात्याचे सेटलमेंट उशिरा येत आहे. सेटलमेंट आयडी: [setl_xxx], रक्कम: Rs [amount], अपेक्षित तारीख: [date]. कृपया UTR किंवा on-hold कारण कळवा."
+      }
+    }
+  },
+  {
+    id: "fraud",
+    role: "customer",
+    badge: "Fraud",
+    accent: "red",
+    canEscalate: false,
+    keywords: ["fraud", "unauthorized", "unauthorised", "not me", "unknown", "unknown transaction", "scam", "hacked", "otp", "pin share", "maine nahi", "mi nahi", "फ्रॉड", "धोखाधड़ी", "अनधिकृत", "अनजान", "मी केले नाही", "अनोळखी", "फसवणूक"],
+    labels: {
+      en: "Unknown transaction",
+      hi: "अनजान ट्रांजैक्शन",
+      mr: "अनोळखी व्यवहार"
+    },
+    prompt: {
+      en: "I see an unknown transaction I did not make",
+      hi: "मेरे खाते में अनजान ट्रांजैक्शन दिख रहा है",
+      mr: "माझ्या खात्यात अनोळखी व्यवहार दिसत आहे"
+    },
+    response: {
+      en: {
+        title: "Unauthorized transaction",
+        summary: "Treat this as urgent. First block access, then dispute.",
+        steps: ["Block card/UPI/netbanking from bank app or helpline.", "Raise dispute with bank and payment app within 24 hours.", "File cyber complaint if credentials or OTP were shared."],
+        timeline: "Act immediately. Report within 24 hours if possible.",
+        nextAction: "Block access and raise bank dispute",
+        supportSummary: "I did not authorize this transaction. Amount: Rs [amount], time: [time], reference: [UTR/reference]. Please block access and raise an unauthorized transaction dispute."
+      },
+      hi: {
+        title: "अनधिकृत ट्रांजैक्शन",
+        summary: "इसे तुरंत जरूरी मामला मानें। पहले access block करें, फिर dispute दर्ज करें।",
+        steps: ["बैंक ऐप या हेल्पलाइन से कार्ड/UPI/netbanking block करें।", "24 घंटे के भीतर बैंक और पेमेंट ऐप में dispute दर्ज करें।", "अगर OTP या credentials साझा हुए हैं, तो cyber complaint दर्ज करें।"],
+        timeline: "तुरंत कार्रवाई करें। संभव हो तो 24 घंटे के भीतर रिपोर्ट करें।",
+        nextAction: "Access block करें और बैंक dispute दर्ज करें",
+        supportSummary: "मैंने यह ट्रांजैक्शन अधिकृत नहीं किया है। राशि: Rs [amount], समय: [time], रेफरेंस: [UTR/reference]। कृपया access block करें और unauthorized transaction dispute दर्ज करें।"
+      },
+      mr: {
+        title: "अनधिकृत व्यवहार",
+        summary: "हे तातडीचे प्रकरण समजा. प्रथम access block करा, नंतर dispute नोंदवा.",
+        steps: ["बँक अॅप किंवा हेल्पलाइनवरून कार्ड/UPI/netbanking block करा.", "24 तासांच्या आत बँक आणि पेमेंट अॅपमध्ये dispute नोंदवा.", "OTP किंवा credentials शेअर झाले असतील, तर cyber complaint नोंदवा."],
+        timeline: "ताबडतोब कृती करा. शक्य असल्यास 24 तासांच्या आत रिपोर्ट करा.",
+        nextAction: "Access block करा आणि बँक dispute नोंदवा",
+        supportSummary: "मी हा व्यवहार अधिकृत केलेला नाही. रक्कम: Rs [amount], वेळ: [time], रेफरन्स: [UTR/reference]. कृपया access block करा आणि unauthorized transaction dispute नोंदवा."
+      }
+    }
+  },
+  {
+    id: "card",
+    role: "customer",
+    badge: "Card",
+    accent: "orange",
+    canEscalate: false,
+    keywords: ["card", "declined", "cvv", "visa", "mastercard", "rupay", "credit card", "debit card", "limit", "otp failed", "कार्ड", "डिक्लाइन", "सीवीवी"],
+    labels: {
+      en: "Card declined",
+      hi: "कार्ड डिक्लाइन",
+      mr: "कार्ड डिक्लाइन"
+    },
+    prompt: {
+      en: "My card payment was declined",
+      hi: "मेरी कार्ड पेमेंट डिक्लाइन हो गई",
+      mr: "माझे कार्ड पेमेंट डिक्लाइन झाले"
+    },
+    response: {
+      en: {
+        title: "Card decline",
+        summary: "Most card declines are limit, 3DS/OTP, or online transaction settings.",
+        steps: ["Enable online transactions in bank app.", "Check daily limit and available balance.", "Retry once after 10 minutes or use UPI."],
+        timeline: "Fix card settings, then retry once after 10 minutes.",
+        nextAction: "Check card controls in bank app",
+        supportSummary: "Card payment was declined. Card type: [credit/debit], amount: Rs [amount], error: [error]. Please check online transaction setting, limit, and 3DS/OTP status."
+      },
+      hi: {
+        title: "कार्ड डिक्लाइन",
+        summary: "अधिकतर कार्ड डिक्लाइन limit, 3DS/OTP या online transaction setting के कारण होते हैं।",
+        steps: ["बैंक ऐप में online transactions enable करें।", "Daily limit और available balance जाँचें।", "10 मिनट बाद एक बार retry करें या UPI इस्तेमाल करें।"],
+        timeline: "कार्ड settings ठीक करें, फिर 10 मिनट बाद एक बार retry करें।",
+        nextAction: "बैंक ऐप में कार्ड controls जाँचें",
+        supportSummary: "कार्ड पेमेंट डिक्लाइन हो गई। कार्ड प्रकार: [credit/debit], राशि: Rs [amount], error: [error]। कृपया online transaction setting, limit और 3DS/OTP status जाँचें।"
+      },
+      mr: {
+        title: "कार्ड डिक्लाइन",
+        summary: "बहुतेक कार्ड डिक्लाइन limit, 3DS/OTP किंवा online transaction setting मुळे होतात.",
+        steps: ["बँक अॅपमध्ये online transactions enable करा.", "Daily limit आणि available balance तपासा.", "10 मिनिटांनंतर एकदा retry करा किंवा UPI वापरा."],
+        timeline: "कार्ड settings ठीक करा, मग 10 मिनिटांनंतर एकदा retry करा.",
+        nextAction: "बँक अॅपमध्ये कार्ड controls तपासा",
+        supportSummary: "कार्ड पेमेंट डिक्लाइन झाले. कार्ड प्रकार: [credit/debit], रक्कम: Rs [amount], error: [error]. कृपया online transaction setting, limit आणि 3DS/OTP status तपासा."
+      }
+    }
+  },
+  {
+    id: "autopay",
+    role: "customer",
+    badge: "AutoPay",
+    accent: "violet",
+    canEscalate: false,
+    keywords: ["subscription", "autopay", "mandate", "nach", "emi", "recurring", "auto debit", "cancel subscription", "सब्सक्रिप्शन", "ऑटोपे", "मैंडेट", "सबस्क्रिप्शन"],
+    labels: {
+      en: "AutoPay or subscription",
+      hi: "AutoPay या सब्सक्रिप्शन",
+      mr: "AutoPay किंवा सबस्क्रिप्शन"
+    },
+    prompt: {
+      en: "My subscription autopay is still charging me",
+      hi: "मेरा सब्सक्रिप्शन AutoPay अभी भी पैसा काट रहा है",
+      mr: "माझे सबस्क्रिप्शन AutoPay अजून पैसे कापत आहे"
+    },
+    response: {
+      en: {
+        title: "AutoPay mandate",
+        summary: "Recurring payments continue until the mandate is paused or cancelled.",
+        steps: ["Open bank/UPI app mandates section.", "Pause or cancel the active mandate.", "Ask merchant support to cancel the subscription from their side too."],
+        timeline: "Cancel mandate immediately; ask merchant for cancellation confirmation.",
+        nextAction: "Cancel active mandate",
+        supportSummary: "Recurring AutoPay is still charging me. Mandate/merchant: [name], amount: Rs [amount], debit date: [date]. Please cancel the mandate and confirm future debits are stopped."
+      },
+      hi: {
+        title: "AutoPay मैंडेट",
+        summary: "जब तक mandate pause या cancel नहीं होता, recurring debit जारी रह सकता है।",
+        steps: ["बैंक/UPI ऐप में mandates section खोलें।", "Active mandate pause या cancel करें।", "मर्चेंट सपोर्ट से भी subscription cancel करवाएँ।"],
+        timeline: "Mandate तुरंत cancel करें; मर्चेंट से cancellation confirmation लें।",
+        nextAction: "Active mandate cancel करें",
+        supportSummary: "Recurring AutoPay अभी भी पैसा काट रहा है। Mandate/merchant: [name], राशि: Rs [amount], debit date: [date]। कृपया mandate cancel करें और future debits बंद होने की पुष्टि करें।"
+      },
+      mr: {
+        title: "AutoPay मैंडेट",
+        summary: "Mandate pause किंवा cancel होईपर्यंत recurring debit सुरू राहू शकतो.",
+        steps: ["बँक/UPI अॅपमध्ये mandates section उघडा.", "Active mandate pause किंवा cancel करा.", "व्यापारी सपोर्टकडूनही subscription cancel करून घ्या."],
+        timeline: "Mandate लगेच cancel करा; व्यापाऱ्याकडून cancellation confirmation घ्या.",
+        nextAction: "Active mandate cancel करा",
+        supportSummary: "Recurring AutoPay अजून पैसे कापत आहे. Mandate/merchant: [name], रक्कम: Rs [amount], debit date: [date]. कृपया mandate cancel करा आणि future debits बंद झाल्याची पुष्टी करा."
+      }
+    }
+  },
+  {
+    id: "kyc",
+    role: "merchant",
+    badge: "KYC",
+    accent: "green",
+    canEscalate: false,
+    keywords: ["kyc", "hold", "onhold", "on hold", "account hold", "documents", "verification", "payout hold", "केवाईसी", "होल्ड", "दस्तावेज", "कागदपत्र"],
+    labels: {
+      en: "KYC or payout hold",
+      hi: "KYC या payout hold",
+      mr: "KYC किंवा payout hold"
+    },
+    prompt: {
+      en: "My payout is on hold due to KYC",
+      hi: "मेरा payout KYC के कारण hold है",
+      mr: "माझे payout KYC मुळे hold आहे"
+    },
+    response: {
+      en: {
+        title: "KYC hold",
+        summary: "Payouts can pause when verification or risk review is pending.",
+        steps: ["Check Dashboard alerts for exact missing document.", "Upload PAN, bank proof, address proof, or business proof as asked.", "After submission, wait for review or contact merchant support."],
+        timeline: "Upload missing document, then wait for review status.",
+        nextAction: "Resolve Dashboard KYC alert",
+        supportSummary: "Payout is on hold due to KYC/verification. Merchant ID: [id], payout/settlement ID: [id]. Please confirm the missing document or review reason."
+      },
+      hi: {
+        title: "KYC hold",
+        summary: "Verification या risk review pending होने पर payout रुक सकता है।",
+        steps: ["Dashboard alerts में exact missing document देखें।", "माँगे गए PAN, bank proof, address proof या business proof upload करें।", "Submission के बाद review status की प्रतीक्षा करें या merchant support से संपर्क करें।"],
+        timeline: "Missing document upload करें, फिर review status की प्रतीक्षा करें।",
+        nextAction: "Dashboard KYC alert हल करें",
+        supportSummary: "Payout KYC/verification के कारण hold है। Merchant ID: [id], payout/settlement ID: [id]। कृपया missing document या review reason confirm करें।"
+      },
+      mr: {
+        title: "KYC hold",
+        summary: "Verification किंवा risk review pending असल्यास payout थांबू शकतो.",
+        steps: ["Dashboard alerts मध्ये exact missing document पहा.", "मागितलेले PAN, bank proof, address proof किंवा business proof upload करा.", "Submission नंतर review status ची प्रतीक्षा करा किंवा merchant support शी संपर्क करा."],
+        timeline: "Missing document upload करा, मग review status ची प्रतीक्षा करा.",
+        nextAction: "Dashboard KYC alert सोडवा",
+        supportSummary: "Payout KYC/verification मुळे hold आहे. Merchant ID: [id], payout/settlement ID: [id]. कृपया missing document किंवा review reason confirm करा."
+      }
+    }
+  },
+  {
+    id: "wrong_qr",
+    role: "customer",
+    badge: "Wrong QR",
+    accent: "red",
+    canEscalate: false,
+    keywords: ["wrong qr", "wrong upi", "wrong person", "wrong account", "galat", "chukicha", "qr", "paid wrong", "गलत", "क्यूआर", "चुकीचा", "चुकीच्या"],
+    labels: {
+      en: "Paid wrong QR",
+      hi: "गलत QR पर पेमेंट",
+      mr: "चुकीच्या QR वर पेमेंट"
+    },
+    prompt: {
+      en: "I paid to the wrong QR or wrong UPI ID",
+      hi: "मैंने गलत QR पर पेमेंट कर दी",
+      mr: "मी चुकीच्या QR वर पेमेंट केले"
+    },
+    response: {
+      en: {
+        title: "Wrong receiver payment",
+        summary: "A successful transfer to a wrong receiver is not auto-reversed.",
+        steps: ["Save UTR, receiver UPI ID, time, and amount.", "Raise wrong transfer complaint with your bank immediately.", "Contact receiver or merchant only through official channels."],
+        timeline: "Raise bank complaint immediately; do not wait for auto-reversal.",
+        nextAction: "Report wrong transfer to bank",
+        supportSummary: "I paid to the wrong QR/UPI ID. Receiver: [UPI], UTR: [UTR], amount: Rs [amount], time: [time]. Please register a wrong transfer complaint."
+      },
+      hi: {
+        title: "गलत receiver को पेमेंट",
+        summary: "गलत receiver को successful transfer अपने-आप reverse नहीं होता।",
+        steps: ["UTR, receiver UPI ID, समय और राशि सुरक्षित रखें।", "अपने बैंक में तुरंत wrong transfer complaint दर्ज करें।", "Receiver या merchant से केवल official channels पर संपर्क करें।"],
+        timeline: "बैंक complaint तुरंत दर्ज करें; auto-reversal का इंतजार न करें।",
+        nextAction: "बैंक में wrong transfer report करें",
+        supportSummary: "मैंने गलत QR/UPI ID पर पेमेंट कर दी। Receiver: [UPI], UTR: [UTR], राशि: Rs [amount], समय: [time]। कृपया wrong transfer complaint दर्ज करें।"
+      },
+      mr: {
+        title: "चुकीच्या receiver ला पेमेंट",
+        summary: "चुकीच्या receiver ला successful transfer आपोआप reverse होत नाही.",
+        steps: ["UTR, receiver UPI ID, वेळ आणि रक्कम जतन करा.", "तुमच्या बँकेत लगेच wrong transfer complaint नोंदवा.", "Receiver किंवा व्यापाऱ्याशी फक्त official channels वर संपर्क करा."],
+        timeline: "बँक complaint लगेच नोंदवा; auto-reversal ची वाट पाहू नका.",
+        nextAction: "बँकेत wrong transfer report करा",
+        supportSummary: "मी चुकीच्या QR/UPI ID वर पेमेंट केले. Receiver: [UPI], UTR: [UTR], रक्कम: Rs [amount], वेळ: [time]. कृपया wrong transfer complaint नोंदवा."
+      }
+    }
+  },
+  {
+    id: "chargeback",
+    role: "customer",
+    badge: "Dispute",
+    accent: "orange",
+    canEscalate: false,
+    keywords: ["chargeback", "dispute", "goods not received", "service not", "merchant not responding", "merchant is not responding", "not responding after payment", "complaint", "मर्चेंट जवाब", "शिकायत", "सेवा नहीं", "उत्तर देत नाही", "तक्रार"],
+    labels: {
+      en: "Merchant dispute",
+      hi: "मर्चेंट विवाद",
+      mr: "व्यापारी विवाद"
+    },
+    prompt: {
+      en: "Merchant is not responding after payment",
+      hi: "पेमेंट के बाद मर्चेंट जवाब नहीं दे रहा",
+      mr: "पेमेंटनंतर व्यापारी उत्तर देत नाही"
+    },
+    response: {
+      en: {
+        title: "Merchant dispute path",
+        summary: "If payment succeeded but service was not delivered, build proof first.",
+        steps: ["Collect invoice, chat, order ID, Payment ID, and screenshots.", "Raise merchant support ticket with a clear refund request.", "If no reply, raise dispute with bank/payment app using proofs."],
+        timeline: "Ask merchant first, then raise bank/payment dispute with proof.",
+        nextAction: "Prepare dispute proof set",
+        supportSummary: "Payment succeeded but service/order was not delivered. Order ID: [id], Payment ID: [pay_xxx], amount: Rs [amount]. Please deliver service or process refund."
+      },
+      hi: {
+        title: "मर्चेंट विवाद मार्ग",
+        summary: "पेमेंट सफल है लेकिन सेवा नहीं मिली, तो पहले प्रमाण तैयार करें।",
+        steps: ["Invoice, chat, order ID, Payment ID और screenshots इकट्ठा करें।", "मर्चेंट support ticket में स्पष्ट refund request करें।", "जवाब न मिले तो proofs के साथ bank/payment app dispute दर्ज करें।"],
+        timeline: "पहले मर्चेंट से कहें, फिर proof के साथ bank/payment dispute दर्ज करें।",
+        nextAction: "Dispute proof set तैयार करें",
+        supportSummary: "पेमेंट सफल है लेकिन सेवा/ऑर्डर नहीं मिला। Order ID: [id], Payment ID: [pay_xxx], राशि: Rs [amount]। कृपया सेवा दें या refund process करें।"
+      },
+      mr: {
+        title: "व्यापारी विवाद मार्ग",
+        summary: "पेमेंट यशस्वी झाले पण सेवा मिळाली नाही, तर आधी पुरावे तयार करा.",
+        steps: ["Invoice, chat, order ID, Payment ID आणि screenshots जमा करा.", "व्यापारी support ticket मध्ये स्पष्ट refund request करा.", "उत्तर न मिळाल्यास proofs सह bank/payment app dispute नोंदवा."],
+        timeline: "आधी व्यापाऱ्याशी संपर्क करा, मग proof सह bank/payment dispute नोंदवा.",
+        nextAction: "Dispute proof set तयार करा",
+        supportSummary: "पेमेंट यशस्वी झाले पण सेवा/ऑर्डर मिळाला नाही. Order ID: [id], Payment ID: [pay_xxx], रक्कम: Rs [amount]. कृपया सेवा द्या किंवा refund process करा."
+      }
+    }
+  },
+  {
+    id: "international",
+    role: "customer",
+    badge: "Intl",
+    accent: "cyan",
+    canEscalate: false,
+    keywords: ["international", "forex", "dollar", "usd", "outside india", "global card", "foreign", "अंतरराष्ट्रीय", "आंतरराष्ट्रीय", "विदेशी", "परदेशी"],
+    labels: {
+      en: "International payment",
+      hi: "अंतरराष्ट्रीय पेमेंट",
+      mr: "आंतरराष्ट्रीय पेमेंट"
+    },
+    prompt: {
+      en: "My international card payment failed",
+      hi: "मेरी अंतरराष्ट्रीय कार्ड पेमेंट फेल हो गई",
+      mr: "माझे आंतरराष्ट्रीय कार्ड पेमेंट फेल झाले"
+    },
+    response: {
+      en: {
+        title: "International card block",
+        summary: "Foreign payments need international usage, limit, and risk checks enabled.",
+        steps: ["Enable international online usage in bank app.", "Check forex markup and international limit.", "Retry once or use a different card after bank approval."],
+        timeline: "Enable international usage first, then retry once.",
+        nextAction: "Check international card controls",
+        supportSummary: "International card payment failed. Amount/currency: [amount], card type: [card], error: [error]. Please check international usage, limit, and bank risk block."
+      },
+      hi: {
+        title: "अंतरराष्ट्रीय कार्ड block",
+        summary: "विदेशी पेमेंट के लिए international usage, limit और risk checks enabled होने चाहिए।",
+        steps: ["बैंक ऐप में international online usage enable करें।", "Forex markup और international limit जाँचें।", "बैंक approval के बाद एक बार retry करें या दूसरा कार्ड इस्तेमाल करें।"],
+        timeline: "पहले international usage enable करें, फिर एक बार retry करें।",
+        nextAction: "International card controls जाँचें",
+        supportSummary: "अंतरराष्ट्रीय कार्ड पेमेंट फेल हुई। Amount/currency: [amount], card type: [card], error: [error]। कृपया international usage, limit और bank risk block जाँचें।"
+      },
+      mr: {
+        title: "आंतरराष्ट्रीय कार्ड block",
+        summary: "परदेशी पेमेंटसाठी international usage, limit आणि risk checks enabled असणे आवश्यक आहे.",
+        steps: ["बँक अॅपमध्ये international online usage enable करा.", "Forex markup आणि international limit तपासा.", "बँक approval नंतर एकदा retry करा किंवा दुसरे कार्ड वापरा."],
+        timeline: "आधी international usage enable करा, मग एकदा retry करा.",
+        nextAction: "International card controls तपासा",
+        supportSummary: "आंतरराष्ट्रीय कार्ड पेमेंट फेल झाले. Amount/currency: [amount], card type: [card], error: [error]. कृपया international usage, limit आणि bank risk block तपासा."
+      }
+    }
+  }
+];
+
+const MULTI_ISSUE = {
+  id: "multi_issue",
+  role: "customer",
+  badge: "Risk",
+  accent: "red",
+  canEscalate: false,
+  response: {
+    en: {
+      title: "Multi-issue red flag",
+      summary: "You mentioned more than one payment problem. First separate the cases so one payment does not get mixed with another.",
+      steps: ["Check if all issues belong to the same Payment ID or different payments.", "If fraud or wrong QR is involved, pause sharing details and contact bank support first.", "Create one case file per Payment ID, then follow the matching path for refund, failed payment, settlement, or KYC."],
+      timeline: "Do the safety check immediately. Then split each payment issue into its own case.",
+      nextAction: "Separate payment IDs and collect proof",
+      supportSummary: "This report contains multiple payment issue signals. Please treat it as a triage case. Payment IDs/UTRs: [list], amounts: [list], dates: [list]. First confirm whether the issues are linked or separate, then provide the next action for each payment."
+    },
+    hi: {
+      title: "कई समस्याओं का रेड-फ्लैग",
+      summary: "आपने एक से ज़्यादा पेमेंट समस्या बताई है। पहले हर केस अलग करें, ताकि एक पेमेंट दूसरे से mix न हो।",
+      steps: ["जाँचें कि सभी समस्याएँ एक ही Payment ID से जुड़ी हैं या अलग-अलग पेमेंट से।", "अगर fraud या गलत QR शामिल है, तो details share करना रोकें और पहले bank support से संपर्क करें।", "हर Payment ID के लिए अलग case file बनाएं, फिर refund, failed payment, settlement या KYC वाला सही path follow करें।"],
+      timeline: "Safety check तुरंत करें। फिर हर पेमेंट issue को अलग case में बाँटें।",
+      nextAction: "Payment IDs अलग करें और proof collect करें",
+      supportSummary: "इस report में multiple payment issue signals हैं। कृपया इसे triage case की तरह देखें। Payment IDs/UTRs: [list], राशि: [list], तारीख: [list]। पहले confirm करें कि issues linked हैं या अलग, फिर हर payment के लिए next action बताएं।"
+    },
+    mr: {
+      title: "अनेक समस्यांचा रेड-फ्लॅग",
+      summary: "तुम्ही एकापेक्षा जास्त पेमेंट समस्या सांगितल्या आहेत. आधी प्रत्येक केस वेगळा करा, म्हणजे एक पेमेंट दुसऱ्याशी mix होणार नाही.",
+      steps: ["सर्व समस्या एकाच Payment ID शी संबंधित आहेत की वेगवेगळ्या payments शी, हे तपासा.", "Fraud किंवा चुकीचा QR असेल, तर details share करणे थांबवा आणि आधी bank support शी संपर्क करा.", "प्रत्येक Payment ID साठी वेगळी case file तयार करा, मग refund, failed payment, settlement किंवा KYC चा योग्य path follow करा."],
+      timeline: "Safety check त्वरित करा. मग प्रत्येक payment issue वेगळ्या case मध्ये विभाजित करा.",
+      nextAction: "Payment IDs वेगळे करा आणि proof collect करा",
+      supportSummary: "या report मध्ये multiple payment issue signals आहेत. कृपया triage case म्हणून तपासा. Payment IDs/UTRs: [list], रक्कम: [list], तारीख: [list]. आधी issues linked आहेत की वेगळे ते confirm करा, मग प्रत्येक payment साठी next action कळवा."
     }
   }
 };
 
-// ─── ENGINE CLASS ────────────────────────────────
+const FALLBACK = {
+  id: "general",
+  role: "customer",
+  badge: "Safety",
+  accent: "violet",
+  canEscalate: false,
+  response: {
+    en: {
+      title: "Secure payment check",
+      summary: "I could not detect one exact case, so use the safest route.",
+      steps: ["Keep Payment ID, UTR, date, amount, and screenshots ready.", "Never share OTP, CVV, UPI PIN, or screen-share access.", "Choose a matching issue option below for a sharper answer."],
+      timeline: "Collect proof first, then contact the correct support channel.",
+      nextAction: "Prepare basic payment proof",
+      supportSummary: "I need help with a payment issue. Payment ID/UTR: [id], amount: Rs [amount], date: [date]. Please check the payment status and next action."
+    },
+    hi: {
+      title: "सुरक्षित पेमेंट जाँच",
+      summary: "एक सटीक केस detect नहीं हुआ, इसलिए सबसे सुरक्षित route follow करें।",
+      steps: ["Payment ID, UTR, तारीख, राशि और screenshots तैयार रखें।", "OTP, CVV, UPI PIN या screen-share access कभी साझा न करें।", "तेज़ उत्तर के लिए नीचे सही issue option चुनें।"],
+      timeline: "पहले प्रमाण इकट्ठा करें, फिर सही support channel से संपर्क करें।",
+      nextAction: "Basic payment proof तैयार करें",
+      supportSummary: "मुझे पेमेंट समस्या में मदद चाहिए। Payment ID/UTR: [id], राशि: Rs [amount], तारीख: [date]। कृपया payment status और next action बताएं।"
+    },
+    mr: {
+      title: "सुरक्षित पेमेंट तपासणी",
+      summary: "एक अचूक केस detect झाला नाही, त्यामुळे सर्वात सुरक्षित route follow करा.",
+      steps: ["Payment ID, UTR, तारीख, रक्कम आणि screenshots तयार ठेवा.", "OTP, CVV, UPI PIN किंवा screen-share access कधीही शेअर करू नका.", "अधिक अचूक उत्तरासाठी खाली योग्य issue option निवडा."],
+      timeline: "आधी पुरावे जमा करा, मग योग्य support channel शी संपर्क करा.",
+      nextAction: "Basic payment proof तयार करा",
+      supportSummary: "मला पेमेंट समस्येत मदत हवी आहे. Payment ID/UTR: [id], रक्कम: Rs [amount], तारीख: [date]. कृपया payment status आणि next action कळवा."
+    }
+  }
+};
 
 class MockAIEngine {
-  constructor(lang = 'en') {
-    this.currentLang = lang;
-    this.conversationCount = 0;
+  constructor(defaultLanguage = "en") {
+    console.log("MockAIEngine.constructor: ready");
+    this.language = defaultLanguage;
+    this.lastScenario = FALLBACK;
   }
 
-  setLanguage(lang) {
-    if (!SCENARIOS_DB[lang]) return false;
-    this.currentLang = lang;
+  setLanguage(language) {
+    console.log("MockAIEngine.setLanguage: changing language", language);
+    if (!LANG_TEXT[language]) return false;
+    this.language = language;
     return true;
   }
 
-  getDB() { return SCENARIOS_DB[this.currentLang]; }
-  getUI() { return this.getDB().ui; }
-  getQuickActions() { return this.getDB().quickActions; }
-  getIssueOptions() { return this.getDB().issues; }
+  getText() {
+    console.log("MockAIEngine.getText: reading language text");
+    return LANG_TEXT[this.language];
+  }
 
-  async analyzeQuery(userInput) {
-    this.conversationCount++;
-    const input = userInput.toLowerCase().trim();
-    const db = this.getDB();
-    await this._think();
+  getIssueOptions() {
+    console.log("MockAIEngine.getIssueOptions: building issue list");
+    return SCENARIOS.map((scenario) => ({
+      id: scenario.id,
+      label: scenario.labels[this.language],
+      prompt: scenario.prompt[this.language],
+      accent: scenario.accent
+    }));
+  }
 
-    for (const s of db.scenarios) {
-      const hit = s.keywords.find(kw => input.includes(kw.toLowerCase()));
-      if (hit) {
-        return {
-          title:       s.title,
-          summary:     s.summary,
-          steps:       s.steps,
-          note:        s.note,
-          escalation:  s.escalation || null,
-          nextPrompts: s.nextPrompts || [],
-          category:    s.category,
-          confidence:  this._confidence(input, s.keywords)
-        };
-      }
-    }
+  analyze(problemText) {
+    console.log("MockAIEngine.analyze: received input", problemText);
+    const scenario = this.matchScenario(problemText);
+    this.lastScenario = scenario;
 
-    const fb = db.fallback;
+    return new Promise((resolve) => {
+      console.log("MockAIEngine.analyze: starting simulated thinking");
+      window.setTimeout(() => {
+        const response = this.buildResponse(problemText, scenario);
+        console.log("MockAIEngine.analyze: response ready", response.title);
+        resolve(response);
+      }, 2000);
+    });
+  }
+
+  matchScenario(problemText) {
+    console.log("MockAIEngine.matchScenario: matching keywords");
+    const input = String(problemText).toLowerCase().trim();
+    const ranked = SCENARIOS.map((scenario) => ({
+      scenario,
+      score: this.getKeywordScore(input, scenario.keywords)
+    })).sort((a, b) => b.score - a.score);
+    const positive = ranked.filter((item) => item.score > 0);
+
+    if (this.shouldFlagMultiIssue(input, positive)) return MULTI_ISSUE;
+    return positive.length ? positive[0].scenario : FALLBACK;
+  }
+
+  getKeywordScore(input, keywords) {
+    console.log("MockAIEngine.getKeywordScore: scoring scenario");
+    const hits = keywords.filter((keyword) => input.includes(keyword.toLowerCase()));
+    const longestHit = hits.reduce((longest, keyword) => Math.max(longest, keyword.length), 0);
+    return hits.length * 100 + longestHit;
+  }
+
+  shouldFlagMultiIssue(input, positive) {
+    console.log("MockAIEngine.shouldFlagMultiIssue: checking combined issue risk");
+    if (positive.length < 2) return false;
+    if (!this.hasMultiIssueLanguage(input)) return false;
+
+    const strongMatches = positive.filter((item) => item.score >= 100);
+    const groups = new Set(
+      strongMatches
+        .map((item) => this.getMultiIssueGroup(item.scenario.id, input))
+        .filter(Boolean)
+    );
+
+    if (groups.has("method") && groups.has("failed") && groups.size === 2) return false;
+    return groups.size >= 2;
+  }
+
+  getMultiIssueGroup(scenarioId, input) {
+    console.log("MockAIEngine.getMultiIssueGroup: grouping route", scenarioId);
+    if (["upi", "card", "international"].includes(scenarioId)) return "method";
+    if (scenarioId === "failed") return this.hasDirectFailedSignal(input) ? "failed" : "";
+    return scenarioId;
+  }
+
+  hasDirectFailedSignal(input) {
+    console.log("MockAIEngine.hasDirectFailedSignal: checking failed-payment evidence");
+    const directFailedSignals = [
+      "failed",
+      "debited",
+      "deducted",
+      "order not",
+      "not confirmed",
+      "amount cut",
+      "paisa kat",
+      "paise kat",
+      "paise katle",
+      "पैसा कट",
+      "पैसे कट",
+      "ऑर्डर नहीं",
+      "कन्फर्म नहीं",
+      "पैसे कटले",
+      "ऑर्डर मिळाला नाही",
+      "कन्फर्म झाला नाही"
+    ];
+
+    return directFailedSignals.some((signal) => input.includes(signal));
+  }
+
+  hasMultiIssueLanguage(input) {
+    console.log("MockAIEngine.hasMultiIssueLanguage: checking connector words");
+    const multiIssueSignals = [
+      " and ",
+      "also",
+      "plus",
+      "multiple",
+      "many problem",
+      "many issues",
+      "several",
+      "aur",
+      "bhi",
+      "और",
+      "साथ में",
+      "भी",
+      "कई",
+      "अलग-अलग",
+      "आणि",
+      "तसेच",
+      "देखील",
+      "अनेक",
+      "वेगवेगळ्या"
+    ];
+
+    return multiIssueSignals.some((signal) => input.includes(signal));
+  }
+
+  buildResponse(problemText, scenario) {
+    console.log("MockAIEngine.buildResponse: formatting response");
+    const text = scenario.response[this.language];
+    const response = {
+      id: scenario.id,
+      role: scenario.role,
+      badge: scenario.badge,
+      accent: scenario.accent,
+      canEscalate: scenario.canEscalate,
+      confidence: this.getConfidence(problemText, scenario),
+      title: text.title,
+      summary: text.summary,
+      steps: text.steps,
+      action: text.nextAction || text.action || "",
+      footer: this.getText().noApi,
+      caseFile: this.buildCaseFile(scenario, text)
+    };
+
+    return response;
+  }
+
+  buildCaseFile(scenario, text) {
+    console.log("MockAIEngine.buildCaseFile: creating case file");
+    const proof = scenario.role === "merchant"
+      ? COMMON_PROOF.merchant[this.language]
+      : COMMON_PROOF.customer[this.language];
+
     return {
-      title:       fb.title,
-      summary:     fb.summary,
-      steps:       fb.steps,
-      note:        fb.note,
-      escalation:  null,
-      nextPrompts: fb.nextPrompts || [],
-      category:    fb.category,
-      confidence:  0.60
+      issueType: text.title,
+      role: scenario.role === "merchant" ? this.getRoleLabel("merchant") : this.getRoleLabel("customer"),
+      proof,
+      timeline: text.timeline,
+      nextAction: text.nextAction || text.action,
+      supportSummary: text.supportSummary
     };
   }
 
-  _think() {
-    return new Promise(r => setTimeout(r, 1400 + Math.random() * 900));
+  getRoleLabel(role) {
+    console.log("MockAIEngine.getRoleLabel: resolving role");
+    const labels = {
+      customer: { en: "Customer", hi: "ग्राहक", mr: "ग्राहक" },
+      merchant: { en: "Merchant", hi: "मर्चेंट", mr: "व्यापारी" }
+    };
+    return labels[role][this.language];
   }
 
-  _confidence(input, keywords) {
-    const hits = keywords.filter(kw => input.includes(kw.toLowerCase())).length;
-    return Math.min(0.78 + hits * 0.07, 0.98);
+  getConfidence(problemText, scenario) {
+    console.log("MockAIEngine.getConfidence: calculating confidence");
+    if (!scenario.keywords) return scenario.id === "multi_issue" ? 88 : 74;
+    const input = String(problemText).toLowerCase();
+    const hits = scenario.keywords.filter((keyword) => input.includes(keyword.toLowerCase())).length;
+    return Math.min(84 + hits * 4, 98);
+  }
+
+  generateEscalationEmail() {
+    console.log("MockAIEngine.generateEscalationEmail: creating template");
+    return `Subject: Level 3 Escalation - Refund Not Received | Payment ID: pay_XXXXXXXXXXXX
+
+To,
+The Level 3 Nodal Officer,
+Razorpay Software Private Limited
+
+Dear Sir/Madam,
+
+I am raising this escalation because my refund has not been credited within the expected bank refund timeline.
+
+Customer Details:
+- Name: [Your Name]
+- Registered Email: [Your Email]
+- Phone: [Your Phone Number]
+
+Payment Details:
+- Payment ID: pay_XXXXXXXXXXXX
+- Amount: Rs [Amount]
+- Payment Date: DD/MM/YYYY
+- Refund Initiated Date: DD/MM/YYYY
+- Merchant Name: [Merchant Name]
+
+Issue:
+The refund is still not visible in my bank account even after the normal refund window. Please share the bank reference/ARN/UTR and confirm the final credit status.
+
+Requested Resolution:
+Kindly investigate and respond within 48 hours. If the issue remains unresolved, I will proceed through the appropriate bank/RBI complaint channel with all supporting proof.
+
+Regards,
+[Your Name]`;
+  }
+
+  formatCaseFileText(caseFile) {
+    console.log("MockAIEngine.formatCaseFileText: formatting copy text");
+    const text = this.getText();
+    return `${text.caseFileEyebrow}: ${caseFile.issueType}
+${text.role}: ${caseFile.role}
+${text.timeline}: ${caseFile.timeline}
+${text.nextAction}: ${caseFile.nextAction}
+
+${text.proof}:
+- ${caseFile.proof.join("\n- ")}
+
+${text.supportSummary}:
+${caseFile.supportSummary}`;
   }
 }
 
-window.MockAIEngine = MockAIEngine;
+const appState = {
+  engine: new MockAIEngine("en"),
+  isThinking: false,
+  languageChosen: false,
+  latestCaseFileText: ""
+};
+
+function initApp() {
+  console.log("initApp: starting app");
+  bindEvents();
+  showStartupRedirect();
+  showGreeting();
+}
+
+function bindEvents() {
+  console.log("bindEvents: registering UI events");
+  document.querySelector("#languagePanel").addEventListener("click", handleLanguageClick);
+  document.querySelector("#changeLangBtn").addEventListener("click", resetLanguage);
+  document.querySelector("#issueGrid").addEventListener("click", handleIssueClick);
+  document.querySelector("#reliefForm").addEventListener("submit", handleSubmit);
+  document.querySelector("#problemInput").addEventListener("input", autoResizeInput);
+  document.querySelector("#copyEmailBtn").addEventListener("click", copyEmail);
+  document.querySelector("#copyCaseBtn").addEventListener("click", copyCaseFile);
+}
+
+function showStartupRedirect() {
+  console.log("showStartupRedirect: showing redirect animation");
+  const startup = document.querySelector("#startup");
+  window.setTimeout(() => {
+    startup.classList.add("startup--done");
+    window.setTimeout(() => {
+      startup.hidden = true;
+    }, 360);
+  }, 1250);
+}
+
+function showGreeting() {
+  console.log("showGreeting: greeting customer");
+  const text = appState.engine.getText();
+  addBotMessage({
+    title: text.greetingTitle,
+    summary: text.greetingBody,
+    steps: []
+  });
+}
+
+function handleLanguageClick(event) {
+  console.log("handleLanguageClick: language selected");
+  const button = event.target.closest("[data-lang]");
+  if (!button) return;
+
+  appState.engine.setLanguage(button.dataset.lang);
+  appState.languageChosen = true;
+  const text = appState.engine.getText();
+
+  document.documentElement.lang = button.dataset.lang;
+  document.querySelector("#problemInput").disabled = false;
+  document.querySelector("#sendBtn").disabled = false;
+  document.querySelector("#problemInput").placeholder = text.placeholder;
+  document.querySelector("#sendBtn").textContent = text.send;
+  document.querySelector("#issuePanelEyebrow").textContent = text.chooseIssue;
+  document.querySelector("#changeLangBtn").textContent = text.changeLanguage;
+  document.querySelector("#emailTitle").textContent = text.emailTitle;
+  document.querySelector("#caseFileEyebrow").textContent = text.caseFileEyebrow;
+  document.querySelector("#caseFileTitle").textContent = text.caseFileTitle;
+  document.querySelector("#copyCaseBtn").textContent = text.copyCase;
+
+  addUserMessage(button.textContent.trim());
+  showRedirecting(text.redirected);
+}
+
+function showRedirecting(message) {
+  console.log("showRedirecting: animating route reveal");
+  const languagePanel = document.querySelector("#languagePanel");
+  languagePanel.classList.add("is-leaving");
+  showThinkingMessage(message);
+
+  window.setTimeout(() => {
+    languagePanel.hidden = true;
+    removeThinkingMessage();
+    renderIssueGrid();
+    document.querySelector("#routePanel").hidden = false;
+    document.querySelector("#routePanel").classList.add("is-ready");
+    addBotMessage({
+      title: appState.engine.getText().chooseIssue,
+      summary: appState.engine.getText().pathsReady,
+      steps: []
+    });
+  }, 650);
+}
+
+function resetLanguage() {
+  console.log("resetLanguage: returning to language choice");
+  appState.languageChosen = false;
+  document.querySelector("#routePanel").hidden = true;
+  document.querySelector("#emailDrawer").hidden = true;
+  document.querySelector("#caseFile").hidden = true;
+  document.querySelector("#problemInput").disabled = true;
+  document.querySelector("#sendBtn").disabled = true;
+  document.querySelector("#problemInput").value = "";
+  document.querySelector("#problemInput").placeholder = "Select language first...";
+  const panel = document.querySelector("#languagePanel");
+  panel.hidden = false;
+  panel.classList.remove("is-leaving");
+  addBotMessage({
+    title: LANG_TEXT.en.greetingTitle,
+    summary: LANG_TEXT.en.greetingBody,
+    steps: []
+  });
+}
+
+function renderIssueGrid() {
+  console.log("renderIssueGrid: rendering many issue options");
+  const grid = document.querySelector("#issueGrid");
+  grid.innerHTML = appState.engine
+    .getIssueOptions()
+    .map(
+      (issue, index) => `
+        <button class="issue-card issue-card--${issue.accent}" type="button" data-prompt="${escapeAttribute(issue.prompt)}" style="--delay:${index * 34}ms">
+          <span>${escapeHTML(issue.label)}</span>
+        </button>
+      `
+    )
+    .join("");
+}
+
+function handleIssueClick(event) {
+  console.log("handleIssueClick: issue option selected");
+  const button = event.target.closest("[data-prompt]");
+  if (!button || appState.isThinking) return;
+  analyzeAndRender(button.dataset.prompt);
+}
+
+function handleSubmit(event) {
+  console.log("handleSubmit: customer submitted text");
+  event.preventDefault();
+  const input = document.querySelector("#problemInput");
+  const value = input.value.trim();
+  if (!value || appState.isThinking || !appState.languageChosen) return;
+  input.value = "";
+  autoResizeInput();
+  analyzeAndRender(value);
+}
+
+async function analyzeAndRender(problemText) {
+  console.log("analyzeAndRender: running mock AI flow");
+  appState.isThinking = true;
+  setBusy(true);
+  document.querySelector("#emailDrawer").hidden = true;
+  document.querySelector("#caseFile").hidden = true;
+  addUserMessage(problemText);
+  showThinkingMessage(appState.engine.getText().thinking);
+
+  const response = await appState.engine.analyze(problemText);
+
+  removeThinkingMessage();
+  addBotMessage(response);
+  renderCaseFile(response.caseFile);
+  if (response.canEscalate) showEscalationEmail(response.action);
+  setBusy(false);
+  appState.isThinking = false;
+}
+
+function addUserMessage(text) {
+  console.log("addUserMessage: adding customer bubble");
+  addMessage("user", "You", `<p>${escapeHTML(text)}</p>`);
+}
+
+function addBotMessage(response) {
+  console.log("addBotMessage: adding support bubble");
+  const text = appState.engine.getText();
+  const confidence = response.confidence
+    ? `<span>${response.confidence}% ${escapeHTML(text.confidence)}</span>`
+    : "";
+  const steps = response.steps.length
+    ? `<ol>${response.steps.map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>`
+    : "";
+  const action = response.canEscalate
+    ? `<button class="inline-action" type="button" data-escalate="true">${escapeHTML(response.action)}</button>`
+    : "";
+  const footer = response.footer ? `<small>${escapeHTML(response.footer)}</small>` : "";
+
+  const body = `
+    <h3>${escapeHTML(response.title)}</h3>
+    <p>${escapeHTML(response.summary)}</p>
+    ${steps}
+    ${action}
+    ${footer}
+  `;
+
+  addMessage("bot", `${text.botName} ${confidence}`, body, response.accent || "yellow");
+
+  const latest = document.querySelector("#chatMessages .message:last-child [data-escalate]");
+  if (latest) latest.addEventListener("click", () => showEscalationEmail(response.action));
+}
+
+function addMessage(type, label, html, accent = "") {
+  console.log("addMessage: rendering message", type);
+  const messages = document.querySelector("#chatMessages");
+  const item = document.createElement("article");
+  item.className = `message message--${type} ${accent ? `message--${accent}` : ""}`;
+  item.innerHTML = `
+    <div class="message__label">${label}</div>
+    <div class="message__bubble">${html}</div>
+  `;
+  messages.appendChild(item);
+  scrollChatToBottom();
+}
+
+function showThinkingMessage(label) {
+  console.log("showThinkingMessage: showing animated thinking");
+  const messages = document.querySelector("#chatMessages");
+  const item = document.createElement("article");
+  item.className = "message message--bot message--thinking";
+  item.id = "thinkingMessage";
+  item.innerHTML = `
+    <div class="message__label">${escapeHTML(appState.engine.getText().botName)}</div>
+    <div class="message__bubble">
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span>${escapeHTML(label)}</span>
+    </div>
+  `;
+  messages.appendChild(item);
+  scrollChatToBottom();
+}
+
+function removeThinkingMessage() {
+  console.log("removeThinkingMessage: removing animated thinking");
+  const thinking = document.querySelector("#thinkingMessage");
+  if (thinking) thinking.remove();
+}
+
+function renderCaseFile(caseFile) {
+  console.log("renderCaseFile: rendering AI case file");
+  const text = appState.engine.getText();
+  const drawer = document.querySelector("#caseFile");
+  const grid = document.querySelector("#caseFileGrid");
+  const summary = document.querySelector("#caseFileSummary");
+
+  grid.innerHTML = `
+    <article><span>${escapeHTML(text.role)}</span><strong>${escapeHTML(caseFile.role)}</strong></article>
+    <article><span>${escapeHTML(text.nextAction)}</span><strong>${escapeHTML(caseFile.nextAction)}</strong></article>
+    <article><span>${escapeHTML(text.timeline)}</span><strong>${escapeHTML(caseFile.timeline)}</strong></article>
+    <article><span>${escapeHTML(text.proof)}</span><strong>${caseFile.proof.map((item) => escapeHTML(item)).join(", ")}</strong></article>
+  `;
+
+  appState.latestCaseFileText = appState.engine.formatCaseFileText(caseFile);
+  summary.textContent = appState.latestCaseFileText;
+  drawer.hidden = false;
+  scrollChatToBottom();
+}
+
+function showEscalationEmail() {
+  console.log("showEscalationEmail: opening email drawer");
+  const drawer = document.querySelector("#emailDrawer");
+  const emailOutput = document.querySelector("#emailOutput");
+  emailOutput.textContent = appState.engine.generateEscalationEmail();
+  drawer.hidden = false;
+  scrollChatToBottom();
+}
+
+async function copyEmail() {
+  console.log("copyEmail: copying escalation email");
+  const text = document.querySelector("#emailOutput").textContent;
+  await copyText(text, appState.engine.getText().copied);
+}
+
+async function copyCaseFile() {
+  console.log("copyCaseFile: copying AI case file");
+  await copyText(appState.latestCaseFileText, appState.engine.getText().caseCopied);
+}
+
+async function copyText(value, successMessage) {
+  console.log("copyText: copying text");
+  const toast = document.querySelector("#toast");
+  try {
+    await navigator.clipboard.writeText(value);
+    toast.textContent = successMessage;
+  } catch (error) {
+    console.log("copyText: clipboard failed", error);
+    toast.textContent = appState.engine.getText().copyFallback;
+  }
+  toast.classList.add("toast--visible");
+  window.setTimeout(() => toast.classList.remove("toast--visible"), 1800);
+}
+
+function setBusy(isBusy) {
+  console.log("setBusy: changing busy state", isBusy);
+  document.querySelector("#sendBtn").disabled = isBusy;
+  document.querySelector("#problemInput").disabled = isBusy;
+}
+
+function autoResizeInput() {
+  console.log("autoResizeInput: resizing composer");
+  const input = document.querySelector("#problemInput");
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 110)}px`;
+}
+
+function scrollChatToBottom() {
+  console.log("scrollChatToBottom: keeping latest message visible");
+  const messages = document.querySelector("#chatMessages");
+  window.requestAnimationFrame(() => {
+    messages.scrollTop = messages.scrollHeight;
+  });
+}
+
+function escapeHTML(value) {
+  console.log("escapeHTML: escaping HTML");
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function escapeAttribute(value) {
+  console.log("escapeAttribute: escaping attribute");
+  return escapeHTML(value);
+}
+
+document.addEventListener("DOMContentLoaded", initApp);

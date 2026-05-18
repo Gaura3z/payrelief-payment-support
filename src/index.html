@@ -2,373 +2,98 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <title>Razor-Relief AI — Payment Support</title>
-  <meta name="description" content="Instant multilingual payment resolution. Refunds, UPI failures, card declines, fraud, settlements — resolved fast.">
-  <meta name="theme-color" content="#0D0C15">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta property="og:title" content="Razor-Relief AI — Smart Payment Support">
-  <meta property="og:description" content="Resolve Razorpay issues instantly in English, Hindi or Marathi.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07101f">
+  <meta name="description" content="PayRelief AI — instant, multilingual payment issue resolution for all Indian banks. No personal data collected. Built by Team Hexforce.">
+  <title>PayRelief AI | Team Hexforce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="mock-engine.js" defer></script>
 </head>
 <body>
-<div class="app" id="app">
-
-  <!-- NAVBAR -->
-  <nav class="nav" id="nav">
-    <div class="nav__brand">
-      <div class="nav__icon" aria-hidden="true">⚡</div>
-      <h1 class="nav__title">Razor<span>-Relief</span> AI</h1>
-    </div>
-    <div class="nav__actions">
-      <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
-        <button class="lang-toggle__btn lang-toggle__btn--active" data-lang="en" id="langEN">EN</button>
-        <button class="lang-toggle__btn" data-lang="hi" id="langHI">हिं</button>
-        <button class="lang-toggle__btn" data-lang="mr" id="langMR">मरा</button>
-      </div>
-      <div class="nav__status">
-        <div class="nav__status-dot" aria-hidden="true"></div>
-        <span id="statusText">Support Ready</span>
+  <section class="startup" id="startup" aria-label="Loading PayRelief AI">
+    <div class="startup__card">
+      <span class="startup__mark">PR</span>
+      <p class="eyebrow">Universal payment support</p>
+      <h2>Loading PayRelief AI…</h2>
+      <div class="startup__track" aria-hidden="true">
+        <span></span>
       </div>
     </div>
-  </nav>
+  </section>
 
-  <!-- MAIN -->
-  <main class="main" id="mainLayout">
-    <section class="chat" id="chatSection" aria-label="Payment support chat">
+  <div class="app-shell">
+    <header class="topbar" aria-label="PayRelief AI">
+      <a class="brand" href="#chatMessages" aria-label="PayRelief AI home">
+        <span class="brand__mark">PR</span>
+        <span class="brand__copy">
+          <strong>PayRelief AI</strong>
+          <small>Hexforce · All Banks</small>
+        </span>
+      </a>
+      <span class="mode-pill">🏦 Works for All Banks</span>
+    </header>
 
-      <!-- MESSAGES -->
-      <div class="chat__messages" id="chatMessages">
+    <main class="support-shell">
+      <section class="chat-panel" aria-label="Payment support chatbot">
+        <div class="chat-head">
+          <p class="eyebrow">Universal Payment Rescue · All Indian Banks &amp; UPI Apps</p>
+          <h1>Tell me what happened.</h1>
+        </div>
 
-        <!-- WELCOME SCREEN (removed once user chats) -->
-        <section class="welcome" id="welcomeScreen">
-          <div class="welcome__badge" id="welcomeBadge">Secure · Instant · Multilingual</div>
-          <div class="welcome__icon" aria-hidden="true">⚡</div>
-          <h2 class="welcome__title" id="welcomeTitle">Hi, I'm Razor-Relief.</h2>
-          <p class="welcome__subtitle" id="welcomeSub">
-            Pick your language, tap your issue, get a direct fix in seconds.
-          </p>
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
 
-          <!-- Language selection -->
-          <div class="welcome__languages" id="welcomeLangs" role="group" aria-label="Select language">
-            <button class="welcome__lang welcome__lang--active" data-lang="en">English</button>
-            <button class="welcome__lang" data-lang="hi">हिन्दी</button>
-            <button class="welcome__lang" data-lang="mr">मराठी</button>
-          </div>
-
-          <!-- Animated flow -->
-          <div class="flow" aria-hidden="true">
-            <div class="flow__step">
-              <span class="flow__dot"></span>
-              <span id="flowLang">Language</span>
-            </div>
-            <div class="flow__line"></div>
-            <div class="flow__step">
-              <span class="flow__dot flow__dot--delay"></span>
-              <span id="flowIssue">Issue</span>
-            </div>
-            <div class="flow__line"></div>
-            <div class="flow__step">
-              <span class="flow__dot flow__dot--slow"></span>
-              <span id="flowFix">Fix</span>
-            </div>
-          </div>
-
-          <!-- Issue cards grid -->
-          <div class="issue-grid" id="issueGrid" aria-label="Select your payment issue"></div>
+        <section class="language-panel" id="languagePanel" aria-label="Choose language">
+          <button class="language-chip" type="button" data-lang="en">English</button>
+          <button class="language-chip" type="button" data-lang="hi">Hindi / Hinglish</button>
+          <button class="language-chip" type="button" data-lang="mr">Marathi</button>
         </section>
 
-      </div>
+        <section class="route-panel" id="routePanel" aria-label="Choose payment issue" hidden>
+          <div class="route-panel__head">
+            <p class="eyebrow" id="issuePanelEyebrow">Choose your issue</p>
+            <button class="text-button" type="button" id="changeLangBtn">Change language</button>
+          </div>
+          <div class="issue-grid" id="issueGrid"></div>
+        </section>
 
-      <!-- INPUT BAR -->
-      <div class="input-bar" id="inputBar">
-        <div class="chips" id="quickChips" aria-label="Quick issue shortcuts"></div>
-        <div class="input-row">
-          <textarea
-            class="input-field"
-            id="chatInput"
-            placeholder="Describe your payment issue..."
-            rows="1"
-            aria-label="Type your payment issue"
-          ></textarea>
-          <button class="btn btn--send" id="sendBtn" aria-label="Send">➤</button>
-        </div>
-      </div>
+        <section class="email-drawer" id="emailDrawer" hidden aria-label="Escalation email">
+          <div class="email-drawer__top">
+            <div>
+              <p class="eyebrow">Escalation email</p>
+              <h2 id="emailTitle">Level 3 Nodal Officer</h2>
+            </div>
+            <button class="copy-button" id="copyEmailBtn" type="button">Copy</button>
+          </div>
+          <pre id="emailOutput"></pre>
+        </section>
 
-    </section>
-  </main>
+        <section class="case-file" id="caseFile" hidden aria-label="AI generated case file">
+          <div class="case-file__top">
+            <div>
+              <p class="eyebrow" id="caseFileEyebrow">AI Case File</p>
+              <h2 id="caseFileTitle">Support-ready summary</h2>
+            </div>
+            <div class="case-file__actions">
+              <button class="copy-button" id="copyCaseBtn" type="button">Copy Case</button>
+              <button class="back-button" id="newIssueBtn" type="button">↩ New Issue</button>
+            </div>
+          </div>
+          <div class="case-file__grid" id="caseFileGrid"></div>
+          <pre id="caseFileSummary"></pre>
+        </section>
+
+        <form class="composer" id="reliefForm" autocomplete="off">
+          <label class="sr-only" for="problemInput">Describe your payment issue</label>
+          <textarea id="problemInput" name="problem" rows="1" placeholder="Select language first..." disabled></textarea>
+          <button class="send-button" id="sendBtn" type="submit" disabled>Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</div>
-
-<script src="mock-engine.js"></script>
-<script>
-/* ============================================
-   APP CONTROLLER v3.0
-   Razor-Relief AI | Byte Battle Hackathon 2026
-============================================ */
-
-const $ = id => document.getElementById(id);
-
-const chatMessages  = $('chatMessages');
-const chatInput     = $('chatInput');
-const sendBtn       = $('sendBtn');
-const quickChips    = $('quickChips');
-const issueGrid     = $('issueGrid');
-const welcomeScreen = $('welcomeScreen');
-const welcomeTitle  = $('welcomeTitle');
-const welcomeSub    = $('welcomeSub');
-const welcomeBadge  = $('welcomeBadge');
-const welcomeLangs  = $('welcomeLangs');
-const langToggle    = $('langToggle');
-const statusText    = $('statusText');
-const toastEl       = $('toast');
-const flowLang      = $('flowLang');
-const flowIssue     = $('flowIssue');
-const flowFix       = $('flowFix');
-
-const engine = new MockAIEngine('en');
-let isProcessing = false;
-let welcomeVisible = true;
-
-// ── LANGUAGE SWITCH ─────────────────────────────
-function setLanguage(lang) {
-  if (!engine.setLanguage(lang)) return;
-  document.documentElement.lang = lang;
-
-  // Sync ALL [data-lang] buttons across the page
-  document.querySelectorAll('[data-lang]').forEach(btn => {
-    const active = btn.dataset.lang === lang;
-    btn.classList.toggle('lang-toggle__btn--active', active);
-    btn.classList.toggle('welcome__lang--active',   active);
-  });
-
-  const ui = engine.getUI();
-  welcomeBadge.textContent  = ui.welcome_badge;
-  welcomeTitle.textContent  = ui.welcome_title;
-  welcomeSub.textContent    = ui.welcome_sub;
-  chatInput.placeholder     = ui.placeholder;
-  statusText.textContent    = ui.engine_active;
-  flowLang.textContent      = ui.flow_language;
-  flowIssue.textContent     = ui.flow_issue;
-  flowFix.textContent       = ui.flow_fix;
-
-  renderIssueGrid();
-  renderChips();
-}
-
-langToggle.addEventListener('click', e => {
-  const btn = e.target.closest('.lang-toggle__btn');
-  if (btn) setLanguage(btn.dataset.lang);
-});
-
-welcomeLangs.addEventListener('click', e => {
-  const btn = e.target.closest('.welcome__lang');
-  if (btn) setLanguage(btn.dataset.lang);
-});
-
-// ── ISSUE GRID ──────────────────────────────────
-function renderIssueGrid() {
-  const issues = engine.getIssueOptions();
-  issueGrid.innerHTML = issues.map((issue, i) => `
-    <button class="issue-card" data-prompt="${escAttr(issue.prompt)}" style="--delay:${i * 50}ms">
-      <span class="issue-card__icon">${issue.icon}</span>
-      <span class="issue-card__text">
-        <span class="issue-card__label">${issue.label}</span>
-        <span class="issue-card__hint">${issue.hint}</span>
-      </span>
-    </button>
-  `).join('');
-}
-
-issueGrid.addEventListener('click', e => {
-  const card = e.target.closest('.issue-card');
-  if (card) submitPrompt(card.dataset.prompt);
-});
-
-// ── CHIPS ───────────────────────────────────────
-function renderChips() {
-  const actions = engine.getQuickActions();
-  quickChips.innerHTML = actions.map(a =>
-    `<button class="chip" data-prompt="${escAttr(a.prompt)}">${a.label}</button>`
-  ).join('');
-}
-
-quickChips.addEventListener('click', e => {
-  const chip = e.target.closest('.chip');
-  if (chip) submitPrompt(chip.dataset.prompt);
-});
-
-// Mini-chips inside AI replies
-chatMessages.addEventListener('click', e => {
-  const chip = e.target.closest('.mini-chip');
-  if (chip) submitPrompt(chip.dataset.prompt);
-});
-
-// ── HIDE WELCOME ────────────────────────────────
-function hideWelcome() {
-  if (!welcomeVisible) return;
-  welcomeVisible = false;
-  welcomeScreen.classList.add('welcome--leaving');
-  setTimeout(() => welcomeScreen.remove(), 200);
-}
-
-// ── MESSAGES ────────────────────────────────────
-function addUserMsg(text) {
-  hideWelcome();
-  const el = document.createElement('div');
-  el.classList.add('msg', 'msg--user');
-  el.innerHTML = `
-    <div class="msg__head">
-      <div class="msg__avatar">U</div>
-      <span class="msg__name">You</span>
-    </div>
-    <div class="msg__bubble"><p>${escHTML(text)}</p></div>
-  `;
-  chatMessages.appendChild(el);
-  scrollDown();
-}
-
-function addThinking() {
-  const ui = engine.getUI();
-  const el = document.createElement('div');
-  el.classList.add('msg', 'msg--ai', 'msg--thinking');
-  el.id = 'thinkingMsg';
-  el.innerHTML = `
-    <div class="msg__head">
-      <div class="msg__avatar">⚡</div>
-      <span class="msg__name">Razor-Relief</span>
-    </div>
-    <div class="msg__bubble">
-      <div class="thinking-dots"><span></span><span></span><span></span></div>
-      <span class="thinking-label">${ui.thinking}</span>
-    </div>
-  `;
-  chatMessages.appendChild(el);
-  scrollDown();
-  return el;
-}
-
-function addAIMsg(res) {
-  const ui = engine.getUI();
-
-  const stepsHTML = res.steps.map(s => `<li>${s}</li>`).join('');
-
-  const chipsHTML = res.nextPrompts.map(np =>
-    `<button class="mini-chip" data-prompt="${escAttr(np.prompt)}">${np.label}</button>`
-  ).join('');
-
-  let escalationHTML = '';
-  if (res.escalation) {
-    escalationHTML = `
-      <div class="escalation">
-        <div class="escalation__head">
-          <span class="escalation__title">${ui.escalation_title}</span>
-          <button class="btn btn--accent" onclick="copyEscalation(this)">${ui.copy}</button>
-        </div>
-        <div class="escalation__body">${escHTML(res.escalation)}</div>
-      </div>
-    `;
-  }
-
-  const el = document.createElement('div');
-  el.classList.add('msg', 'msg--ai');
-  el.innerHTML = `
-    <div class="msg__head">
-      <div class="msg__avatar">⚡</div>
-      <span class="msg__name">Razor-Relief</span>
-      <span class="msg__confidence">${ui.confidence}: ${Math.round(res.confidence * 100)}%</span>
-    </div>
-    <div class="msg__bubble">
-      <h4>${res.title}</h4>
-      <p>${res.summary}</p>
-      <ol>${stepsHTML}</ol>
-      <p class="msg__note">${res.note}</p>
-      ${escalationHTML}
-      <div class="mini-chips">${chipsHTML}</div>
-    </div>
-  `;
-  chatMessages.appendChild(el);
-  scrollDown();
-}
-
-// ── SEND ────────────────────────────────────────
-async function handleSend() {
-  const text = chatInput.value.trim();
-  if (!text || isProcessing) return;
-
-  isProcessing = true;
-  sendBtn.disabled = true;
-  chatInput.value = '';
-  autoResize();
-
-  addUserMsg(text);
-  const thinkEl = addThinking();
-  const response = await engine.analyzeQuery(text);
-
-  thinkEl.remove();
-  addAIMsg(response);
-
-  isProcessing = false;
-  sendBtn.disabled = false;
-  chatInput.focus();
-}
-
-function submitPrompt(prompt) {
-  chatInput.value = prompt;
-  handleSend();
-}
-
-// ── COPY ESCALATION ─────────────────────────────
-window.copyEscalation = function(button) {
-  const ui = engine.getUI();
-  const body = button.closest('.escalation').querySelector('.escalation__body');
-  navigator.clipboard.writeText(body.textContent).then(() => {
-    showToast(ui.toast_copied);
-    button.textContent = ui.copied;
-    setTimeout(() => { button.textContent = ui.copy; }, 1800);
-  }).catch(() => {
-    const range = document.createRange();
-    range.selectNodeContents(body);
-    const sel = window.getSelection();
-    sel.removeAllRanges(); sel.addRange(range);
-    showToast(ui.toast_selected);
-  });
-};
-
-// ── UTILS ───────────────────────────────────────
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('toast--show');
-  setTimeout(() => toastEl.classList.remove('toast--show'), 2400);
-}
-
-function scrollDown() {
-  requestAnimationFrame(() => { chatMessages.scrollTop = chatMessages.scrollHeight; });
-}
-
-function autoResize() {
-  chatInput.style.height = 'auto';
-  chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
-}
-
-function escHTML(v) { const d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
-function escAttr(v) {
-  return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-// ── EVENTS ──────────────────────────────────────
-sendBtn.addEventListener('click', handleSend);
-
-chatInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
-});
-
-chatInput.addEventListener('input', autoResize);
-
-// ── INIT ────────────────────────────────────────
-setLanguage('en');
-</script>
 </body>
 </html>

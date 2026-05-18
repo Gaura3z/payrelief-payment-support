@@ -1,143 +1,180 @@
-# ⚡ Razor-Relief AI
+# Razor-Relief AI
 
-> **AI-Powered Payment Resolution Engine** — Diagnose and resolve stuck Razorpay payments. Instantly. In your language.
+Customer-first payment rescue chatbot for Razorpay-style payment issues.
 
-**Team Hexforce** | Byte Battle Hackathon 2026 | ZCOER
+**Team:** Hexforce
+**Event:** Byte Battle Hackathon 2026
+**Build:** HTML, CSS, Vanilla JavaScript
+**Prototype Rule:** No external APIs
 
----
+## The Big Idea
 
-## 🎯 Problem Statement
+Most payment support bots only say "please wait." Razor-Relief AI gives a direct next step: what happened, what proof to collect, how long to wait, and when to escalate.
 
-Every day, thousands of Razorpay users face **stuck payments, delayed refunds, and settlement confusion**. The current support system is slow, generic, and English-only — leaving millions of regional-language users underserved.
+The app now opens like a real support chatbot:
 
-## 💡 Our Solution
+1. Customer chooses a language.
+2. App shows routed payment issue options.
+3. Customer taps an issue or types slang like `Paisa kat gaya par order nahi mila`.
+4. Mock AI Engine thinks for 2 seconds.
+5. Customer gets a short solution path.
+6. Razor-Relief generates an AI Case File with proof checklist, timeline, next action, and copy-ready support summary.
 
-**Razor-Relief AI** is an intelligent, multilingual payment resolution assistant that doesn't just answer questions — it **solves problems**.
+## Killer USPs
 
----
+### 1. Hyper-Local Vernacular Support
 
-## 🏆 Why We're Different (USPs)
+The mock engine understands English plus Hinglish/Marathi payment slang:
 
-### 1. 🌐 Hyper-Local Vernacular Intelligence
-Unlike basic ChatGPT wrappers, Razor-Relief understands **regional payment slang** in three languages:
-- **English**: "My refund hasn't come through"
-- **Hindi**: "पैसा कट गया पर ऑर्डर नहीं मिला"
-- **Marathi**: "पैसे कट झाले पण ऑर्डर नाही आली"
+- `Paisa kat gaya par order nahi mila`
+- `Refund nahi aaya`
+- `Paise katle pan order milala nahi`
+- `Galat QR par payment kar diya`
 
-This serves **500M+ non-English speakers** who face payment issues daily.
+This makes the prototype feel built for real Indian users, not only English-speaking customers.
 
-### 2. ⚖️ RBI-Compliant Legal Escalation
-Most tools just say "wait 5-7 days." We go further:
-- **Auto-generates** a ready-to-send, legally formatted escalation email to the Bank's Nodal Officer.
-- Based on the **RBI Ombudsman Scheme 2021** and **RBI Circular on Unauthorized Transactions 2017**.
-- The email includes all required fields: Payment ID, dates, TAT violation reference.
-- Available in **English, Hindi, and Marathi**.
+### 2. RBI-Aware Escalation Workflow
 
-### 3. 🚀 Zero-Latency Mock Architecture
-Our prototype uses a **Mock AI Engine** — a keyword-matching state machine — that guarantees:
-- ✅ **100% demo reliability** (works without Wi-Fi)
-- ✅ **Zero API costs** during prototyping
-- ✅ **Instant responses** with simulated thinking animation
-- ✅ **Production-ready prompt logic** for easy migration to Gemini/GPT APIs
+For refund cases, Razor-Relief AI generates a ready-to-edit Level 3 Nodal Officer escalation email. It asks for proof fields like Payment ID, amount, payment date, refund date, and merchant name.
 
-> *"We used a Mock Engine for the demo to ensure zero latency, but our prompt logic is ready for deployment."*
+Important: this is a prototype template, not legal advice. The customer should still use official bank, merchant, Razorpay, and RBI complaint channels as applicable.
 
----
+### 3. Zero-Latency No-API Architecture
 
-## 🏗️ Architecture
+The demo works offline. No Wi-Fi, no API key, no payment gateway access, no server.
 
-```
-User Input (EN/HI/MR)
-       ↓
-Language Detection (User Toggle)
-       ↓
-Mock AI Engine (Keyword State Machine)
-       ↓
-┌──────────────┬──────────────┬──────────────┐
-│ Refund       │ Stuck Payment│ Settlement   │
-│ Analysis     │ Diagnosis    │ Explanation  │
-└──────┬───────┴──────┬───────┴──────┬───────┘
-       ↓              ↓              ↓
-Expert Response + Escalation Email + Dashboard Update
-```
+Pitch line:
 
-## 🛠️ Tech Stack
+> We used a Mock AI Engine for the demo to ensure zero latency and zero API risk. The same routing logic can later be connected to Gemini, GPT, or a real support backend.
 
-| Layer        | Technology                       |
-|--------------|----------------------------------|
-| Frontend     | HTML5, CSS3, Vanilla JavaScript  |
-| Design       | Friendly Minimalist (Custom CSS) |
-| AI Engine    | Multilingual Mock State Machine  |
-| Languages    | English, Hindi (हिंदी), Marathi (मराठी) |
-| Typography   | Inter, JetBrains Mono            |
-| Responsive   | 320px → 4K (8 breakpoints)       |
-| Dark Mode    | Auto-detect (prefers-color-scheme)|
+### 4. AI Case File Generator
 
-## 📂 Project Structure
+This is the main product differentiator for Round I. The app does not stop at a chat reply. Every diagnosis creates a structured support case file:
 
-```
+- Customer or merchant role
+- Issue type
+- Required proof checklist
+- Timeline
+- Next action
+- Copy-ready message for bank, merchant, or support teams
+
+This makes Razor-Relief feel like a payment resolution system, not only a chatbot.
+
+### 5. Multi-Issue Red-Flag Triage
+
+Real customers often write many problems in one message: refund, failed order, fraud, settlement, and KYC together. Razor-Relief detects that as a risk signal and tells the customer to split cases by Payment ID before taking action.
+
+This prevents wrong routing and makes the prototype feel more like a serious fintech support assistant.
+
+## Current Issue Routes
+
+- Refund not received
+- Money debited, order failed
+- UPI app issue
+- Double debit
+- Merchant settlement
+- Unknown transaction or fraud
+- Card declined
+- AutoPay or subscription
+- KYC or payout hold
+- Paid wrong QR or wrong UPI ID
+- Merchant dispute
+- International payment failure
+- Multi-issue red-flag triage
+- General secure payment fallback
+
+## UX Decisions
+
+- Dark mode is the default.
+- Visual style is Razorpay-inspired: dark navy shell, blue primary actions, pale blue support cards, red only for risk.
+- Startup screen redirects the user into the AI chatbot experience.
+- Fake live settlement/status dashboards were removed.
+- The first screen is now a guided chatbot.
+- Issue options animate after language selection.
+- Hindi uses proper Devanagari Hindi.
+- Marathi uses proper Devanagari Marathi.
+- Mobile-first CSS supports low-end phones and small screens.
+- Browser tap highlight and unwanted click outlines are suppressed.
+
+## Project Structure
+
+```text
 hexforce-razor-relief/
-├── src/
-│   ├── index.html       ← Main application
-│   ├── styles.css       ← Friendly Minimalist design system
-│   └── mock-engine.js   ← Trilingual Mock AI Engine
-├── .agents/rules/
-│   └── coding-style.md  ← AI agent workspace rules
-├── docs/                ← Pitch deck & abstract
-├── assets/              ← Logos & media
-├── .gitignore
-└── README.md
+|-- .agents/
+|   `-- rules/
+|       `-- coding-style.md
+|-- assets/
+|-- docs/
+|   `-- implementation_plan.md
+|-- src/
+|   |-- index.html
+|   |-- styles.css
+|   `-- mock-engine.js
+|-- implementation_plan.md
+|-- .gitignore
+`-- README.md
 ```
 
-## 🚀 How to Run
+## How To Run
+
+Open this file in any browser:
+
+```text
+src/index.html
+```
+
+No install, no server, no API key, no internet required.
+
+## Demo Inputs
+
+Try these during judging:
+
+```text
+Paisa kat gaya par order nahi mila
+```
+
+```text
+Mera refund nahi aaya, paisa wapas nahi mila
+```
+
+```text
+My account was debited twice for one order
+```
+
+```text
+Maine galat QR par payment kar diya
+```
+
+```text
+My subscription autopay is still charging me
+```
+
+## Code Explanation
+
+The main logic lives in `src/mock-engine.js`.
+
+- `LANG_TEXT` stores language-specific UI copy.
+- `SCENARIOS` stores issue routes, keywords, prompts, and short solutions.
+- `MockAIEngine.analyze()` simulates a 2-second AI thinking state.
+- `matchScenario()` detects user intent using keywords and slang.
+- `shouldFlagMultiIssue()` detects combined issue reports and sends them to the red-flag triage path.
+- `buildCaseFile()` creates the AI Case File object.
+- `formatCaseFileText()` creates the copy-ready support summary.
+- `generateEscalationEmail()` creates the refund escalation template.
+- UI controller functions handle language selection, route reveal, chat messages, copy email, and mobile-friendly composer behavior.
+
+## Future Scope
+
+The future scraping and social intelligence idea is documented in `docs/implementation_plan.md`. It is intentionally not implemented in Phase 1.
+
+## Git Commands
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/hexforce-razor-relief.git
-cd hexforce-razor-relief
-# Open src/index.html in any browser — that's it!
-# No server. No API keys. No dependencies.
+git add .
+git commit -m "Upgrade Razor-Relief chatbot flow"
+git push origin main
 ```
 
-## 🎮 Demo Scenarios
+## Honest Engineering Disclosure
 
-| Type "..."                            | Language | Response                        |
-|---------------------------------------|----------|---------------------------------|
-| "My refund has not been processed"    | EN       | Refund analysis + escalation    |
-| "पेमेंट अटक गया है"                    | HI       | UPI timeout diagnosis           |
-| "माझे सेटलमेंट कधी मिळेल?"              | MR       | T+2 settlement explanation      |
-| "I see an unauthorized transaction"   | EN       | Chargeback + RBI rights guide   |
-
-## 📱 Responsive Design
-
-Works flawlessly on:
-- 📱 Budget Android (320px) — Jio Phone, Redmi Go
-- 📱 iPhone SE (375px) — compact layout
-- 📱 Standard phones (480px) — optimized touch targets
-- 📱 Large phones (600px) — comfortable spacing
-- 🖥️ Tablets (768px) — sidebar drawer
-- 💻 Laptops (1200px) — full two-column layout
-- 🖥️ Monitors (1600px+) — expanded content
-
-Also supports:
-- 🌙 **Auto Dark Mode** (system preference)
-- ♿ **Reduced Motion** (accessibility)
-- 📱 **Safe Areas** (notch phones)
-- 👆 **Touch Optimization** (44px tap targets)
-
-## 👥 Team Hexforce
-
-Built by the Team Hexforce for Byte Battle Hackathon 2026 at ZCOER.
-
-## 🏫 Hackathon
-
-- **Event:** Byte Battle 2026
-- **College:** ZCOER (Zeal College of Engineering & Research)
-- **Track:** FinTech / AI-Powered Solutions
-
-## ⚡ Honest Engineering Disclosure
-
-This project was built with the assistance of AI coding tools as a learning accelerator — every function was understood, the architecture is defensible in Q&A, and domain research on RBI guidelines and Razorpay's payment infrastructure was applied by the team.
-
----
-
-*Built with ⚡ by Team Hexforce*
+This prototype was built with AI coding assistance as a learning accelerator. Team Hexforce understands the code flow, can explain the mock engine, and can defend why no-API architecture was chosen for a reliable screening demo.

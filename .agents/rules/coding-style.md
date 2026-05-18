@@ -2,17 +2,23 @@
 
 ## Agent Behavior Rules
 
-1. **Verification Rule:** Before you write any code, you MUST check the existing files. Never overwrite a fix I have already made.
-2. **Environment Rule:** I am using a "No-API" Mock System. Do NOT suggest external API libraries or keys.
-3. **Design Rule:** Strictly follow Neo-Brutalist design (3-4px black borders, #000000 shadows, vibrant primary colors). If the code doesn't have these, it is a fail.
-4. **Error Handling:** Every JavaScript function must have a `console.log` so I can see what is happening in the terminal Battlefield.
-5. **Communication:** Do not give me long explanations. Just give me the plan, the code, and the Git command to save it.
+1. Verification Rule: Check existing files before editing. Never overwrite a working fix without understanding it.
+2. Environment Rule: This prototype is no-API. Do not add external API keys, SDKs, CDNs, external fonts, or network calls.
+3. Design Rule: Use default dark Neo-Brutalist UI with 3-4px black borders, sharp shadows, Razorpay-inspired blue as the main accent, and red only for real risk states.
+4. UX Rule: The first screen must feel like customer support, not a landing page. Start with greeting, language choice, then issue routing.
+5. Mobile Rule: Support low-end phones with stable tap targets, no horizontal overflow, safe-area padding, and media queries for small screens.
+6. Error Handling Rule: Important JavaScript functions should log their flow with `console.log` so Gaurav can debug and explain it.
+7. Communication Rule: Keep explanations short and practical. Give the plan, changed files, verification, and Git commands.
+8. Future Scope Rule: `docs/implementation_plan.md` describes a future social intelligence engine. Do not implement that feature until Gaurav explicitly asks.
 
 ## Project Context
 
-- **Team:** Hexforce (Gaurav, Yashodip, Prasad)
-- **Event:** Byte Battle Hackathon 2026
-- **College:** ZCOER
-- **Project:** Razor-Relief AI — Payment Resolution Engine
-- **Tech:** HTML5, CSS3, Vanilla JavaScript (No frameworks, No APIs)
-- **Design:** Neo-Brutalist (Space Grotesk, JetBrains Mono, bold borders, sharp shadows)
+- Student: Gaurav, FY BTech AI and Data Science
+- Team: Hexforce
+- Event: Byte Battle Hackathon 2026
+- Project: Razor-Relief AI
+- Tech: HTML5, CSS3, Vanilla JavaScript
+- Constraint: No external APIs for this prototype
+- Core flow: Greeting -> language selection -> animated issue routing -> short solution -> escalation email for refund cases
+- Unique Phase 1 features: AI Case File Generator and Multi-Issue Red-Flag Triage
+- Supported issue types: refund, failed/stuck payment, UPI, double debit, settlement, fraud, card decline, AutoPay, KYC hold, wrong QR, merchant dispute, international payment, multi-issue risk, general safety
