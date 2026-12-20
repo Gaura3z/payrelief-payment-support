@@ -1,180 +1,120 @@
-# Razor-Relief AI
+# PayRelief
 
-Customer-first payment rescue chatbot for Razorpay-style payment issues.
+A multilingual payment-support workspace that turns a reported issue into a practical action plan and a copy-ready case file.
 
-**Team:** Hexforce
-**Event:** Byte Battle Hackathon 2026
-**Build:** HTML, CSS, Vanilla JavaScript
-**Prototype Rule:** No external APIs
+**Live demo** · [Open PayRelief](https://gaura3z.github.io/payrelief/)
+**Repository** · [Gaura3z/payrelief](https://github.com/Gaura3z/payrelief)
 
-## The Big Idea
+## The problem
 
-Most payment support bots only say "please wait." Razor-Relief AI gives a direct next step: what happened, what proof to collect, how long to wait, and when to escalate.
+A customer with a missing refund or an unexpected debit often needs to know what to collect, whom to contact, and what to say. Generic support replies leave those steps unclear.
 
-The app now opens like a real support chatbot:
+PayRelief is a browser-based portfolio prototype that guides users through issue selection, offers locally generated next steps, and prepares a structured summary for a support conversation. It uses deterministic sample rules and has no connection to a bank or payment provider.
 
-1. Customer chooses a language.
-2. App shows routed payment issue options.
-3. Customer taps an issue or types slang like `Paisa kat gaya par order nahi mila`.
-4. Mock AI Engine thinks for 2 seconds.
-5. Customer gets a short solution path.
-6. Razor-Relief generates an AI Case File with proof checklist, timeline, next action, and copy-ready support summary.
+## Features
 
-## Killer USPs
+- English, Hindi/Hinglish, and Marathi guidance with a guided language picker.
+- Twelve selectable issue routes covering refunds, failed payments, UPI, duplicate debits, settlements, unknown transactions, cards, subscriptions, KYC holds, wrong QR payments, disputes, and international payments.
+- Free-text keyword routing with a general fallback and a multi-issue triage path.
+- A case file with role, next action, indicative timeline, proof checklist, and a copy-ready summary.
+- An editable refund escalation template with a copy action.
+- Responsive layouts, keyboard focus indicators, and reduced-motion support.
 
-### 1. Hyper-Local Vernacular Support
+## Screenshot gallery
 
-The mock engine understands English plus Hinglish/Marathi payment slang:
+Screenshots were captured from the locally running app using fictional example inputs. Select any image to open it at full resolution.
 
-- `Paisa kat gaya par order nahi mila`
-- `Refund nahi aaya`
-- `Paise katle pan order milala nahi`
-- `Galat QR par payment kar diya`
+### Home and workflow
 
-This makes the prototype feel built for real Indian users, not only English-speaking customers.
+[![PayRelief home workspace](docs/screenshots/01-home.png)](docs/screenshots/01-home.png)
 
-### 2. RBI-Aware Escalation Workflow
+[![Language selection with annotation](docs/screenshots/02-language-guide.png)](docs/screenshots/02-language-guide.png)
 
-For refund cases, Razor-Relief AI generates a ready-to-edit Level 3 Nodal Officer escalation email. It asks for proof fields like Payment ID, amount, payment date, refund date, and merchant name.
+[![Issue picker](docs/screenshots/03-issue-picker.png)](docs/screenshots/03-issue-picker.png)
 
-Important: this is a prototype template, not legal advice. The customer should still use official bank, merchant, Razorpay, and RBI complaint channels as applicable.
+[![All available issue routes](docs/screenshots/04-all-issues.png)](docs/screenshots/04-all-issues.png)
 
-### 3. Zero-Latency No-API Architecture
+### Guidance and case files
 
-The demo works offline. No Wi-Fi, no API key, no payment gateway access, no server.
+[![Refund guidance and case overview](docs/screenshots/05-refund-guidance.png)](docs/screenshots/05-refund-guidance.png)
 
-Pitch line:
+[![Case file workspace](docs/screenshots/06-case-file.png)](docs/screenshots/06-case-file.png)
 
-> We used a Mock AI Engine for the demo to ensure zero latency and zero API risk. The same routing logic can later be connected to Gemini, GPT, or a real support backend.
+[![Annotated case file](docs/screenshots/07-case-guide.png)](docs/screenshots/07-case-guide.png)
 
-### 4. AI Case File Generator
+[![Editable escalation template](docs/screenshots/08-email-template.png)](docs/screenshots/08-email-template.png)
 
-This is the main product differentiator for Round I. The app does not stop at a chat reply. Every diagnosis creates a structured support case file:
+[![Annotated escalation template](docs/screenshots/09-template-guide.png)](docs/screenshots/09-template-guide.png)
 
-- Customer or merchant role
-- Issue type
-- Required proof checklist
-- Timeline
-- Next action
-- Copy-ready message for bank, merchant, or support teams
+### Free text and mobile
 
-This makes Razor-Relief feel like a payment resolution system, not only a chatbot.
+[![Hinglish issue routed from free text](docs/screenshots/10-typed-issue.png)](docs/screenshots/10-typed-issue.png)
 
-### 5. Multi-Issue Red-Flag Triage
+[![Mobile home workspace](docs/screenshots/11-mobile.png)](docs/screenshots/11-mobile.png)
 
-Real customers often write many problems in one message: refund, failed order, fraud, settlement, and KYC together. Razor-Relief detects that as a risk signal and tells the customer to split cases by Payment ID before taking action.
+## User workflow
 
-This prevents wrong routing and makes the prototype feel more like a serious fintech support assistant.
+1. Select a language.
+2. Choose an issue or enter a fictional description. Use **Show all issues** to see the full list.
+3. Review the guidance and case file. Copy the case or expand the summary to read it.
+4. For a refund, open the escalation template, replace its placeholders, and copy the edited text.
+5. Select **New issue** to return to issue selection.
 
-## Current Issue Routes
+Try `Paisa kat gaya par order nahi mila` or `My account was debited twice for one order`. Avoid entering real payment details.
 
-- Refund not received
-- Money debited, order failed
-- UPI app issue
-- Double debit
-- Merchant settlement
-- Unknown transaction or fraud
-- Card declined
-- AutoPay or subscription
-- KYC or payout hold
-- Paid wrong QR or wrong UPI ID
-- Merchant dispute
-- International payment failure
-- Multi-issue red-flag triage
-- General secure payment fallback
+## Architecture
 
-## UX Decisions
+The application is a static site served from `src/`.
 
-- Dark mode is the default.
-- Visual style is Razorpay-inspired: dark navy shell, blue primary actions, pale blue support cards, red only for risk.
-- Startup screen redirects the user into the AI chatbot experience.
-- Fake live settlement/status dashboards were removed.
-- The first screen is now a guided chatbot.
-- Issue options animate after language selection.
-- Hindi uses proper Devanagari Hindi.
-- Marathi uses proper Devanagari Marathi.
-- Mobile-first CSS supports low-end phones and small screens.
-- Browser tap highlight and unwanted click outlines are suppressed.
+- `index.html` contains the workspace, issue picker, composer, and case panels.
+- `styles.css` supplies responsive layouts and shared visual styles.
+- `mock-engine.js` contains language copy, scenario definitions, keyword matching, case generation, and DOM interactions.
+- `scripts/` contains the local server, static build, and screenshot capture script.
+- `tests/` contains Playwright browser checks.
 
-## Project Structure
+The browser selects a scenario locally, builds guidance and a case file, and renders the result. There is no backend, database, payment integration, or external AI service.
 
-```text
-hexforce-razor-relief/
-|-- .agents/
-|   `-- rules/
-|       `-- coding-style.md
-|-- assets/
-|-- docs/
-|   `-- implementation_plan.md
-|-- src/
-|   |-- index.html
-|   |-- styles.css
-|   `-- mock-engine.js
-|-- implementation_plan.md
-|-- .gitignore
-`-- README.md
-```
+## Technology stack
 
-## How To Run
+HTML, CSS, vanilla JavaScript, Node.js development scripts, Playwright, and GitHub Pages.
 
-Open this file in any browser:
+## Local setup
 
-```text
-src/index.html
-```
-
-No install, no server, no API key, no internet required.
-
-## Demo Inputs
-
-Try these during judging:
-
-```text
-Paisa kat gaya par order nahi mila
-```
-
-```text
-Mera refund nahi aaya, paisa wapas nahi mila
-```
-
-```text
-My account was debited twice for one order
-```
-
-```text
-Maine galat QR par payment kar diya
-```
-
-```text
-My subscription autopay is still charging me
-```
-
-## Code Explanation
-
-The main logic lives in `src/mock-engine.js`.
-
-- `LANG_TEXT` stores language-specific UI copy.
-- `SCENARIOS` stores issue routes, keywords, prompts, and short solutions.
-- `MockAIEngine.analyze()` simulates a 2-second AI thinking state.
-- `matchScenario()` detects user intent using keywords and slang.
-- `shouldFlagMultiIssue()` detects combined issue reports and sends them to the red-flag triage path.
-- `buildCaseFile()` creates the AI Case File object.
-- `formatCaseFileText()` creates the copy-ready support summary.
-- `generateEscalationEmail()` creates the refund escalation template.
-- UI controller functions handle language selection, route reveal, chat messages, copy email, and mobile-friendly composer behavior.
-
-## Future Scope
-
-The future scraping and social intelligence idea is documented in `docs/implementation_plan.md`. It is intentionally not implemented in Phase 1.
-
-## Git Commands
+Install Node.js 20 or newer, then run
 
 ```bash
-git add .
-git commit -m "Upgrade Razor-Relief chatbot flow"
-git push origin main
+npm ci
+npm run dev
 ```
 
-## Honest Engineering Disclosure
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). You can also open `src/index.html` directly. Clipboard availability depends on browser permissions and context.
 
-This prototype was built with AI coding assistance as a learning accelerator. Team Hexforce understands the code flow, can explain the mock engine, and can defend why no-API architecture was chosen for a reliable screening demo.
+## Verification
+
+```bash
+npm run check
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The browser configuration uses installed Google Chrome on Windows when available and Playwright Chromium otherwise. The build writes the static files to `dist/`. There is no TypeScript configuration.
+
+To regenerate screenshots, start the local server in one terminal and run `npm run screenshots` in another. The capture script writes the gallery images to `docs/screenshots/`.
+
+## Deployment
+
+GitHub Pages is sufficient for this static architecture. The workflow in `.github/workflows/pages.yml` publishes `src/` on pushes to `main`. In the repository's **Settings → Pages**, select GitHub Actions as the source. Check the workflow run and open the resulting Pages URL after deployment.
+
+The contents of `dist/` can also be served by a static hosting provider. A future live integration would require a separately hosted backend and appropriate provider access.
+
+## Known limitations
+
+- The demo uses keyword rules and a short simulated processing delay. It has no trained model, live status checks, or real payment actions.
+- Timeline and escalation language is illustrative. Verify current guidance and official support channels before acting.
+- No user accounts, authentication, or role-based access control are implemented. Customer and merchant labels describe scenario context only. A production identity and access design needs qualified review.
+- Cases live in the current page session and are cleared on reload. There is no database or persistence.
+- Some interface labels remain in English while guidance is available in the selected language.
+
+Built by Team Hexforce as an internship portfolio prototype.
+

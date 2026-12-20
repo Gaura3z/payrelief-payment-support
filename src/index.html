@@ -2,98 +2,93 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#07101f">
-  <meta name="description" content="PayRelief AI — instant, multilingual payment issue resolution for all Indian banks. No personal data collected. Built by Team Hexforce.">
-  <title>PayRelief AI | Team Hexforce</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="PayRelief is a local, multilingual payment support guidance prototype.">
+  <title>PayRelief | Payment support workspace</title>
   <link rel="stylesheet" href="styles.css">
   <script src="mock-engine.js" defer></script>
 </head>
 <body>
-  <section class="startup" id="startup" aria-label="Loading PayRelief AI">
-    <div class="startup__card">
-      <span class="startup__mark">PR</span>
-      <p class="eyebrow">Universal payment support</p>
-      <h2>Loading PayRelief AI…</h2>
-      <div class="startup__track" aria-hidden="true">
-        <span></span>
-      </div>
-    </div>
-  </section>
-
   <div class="app-shell">
-    <header class="topbar" aria-label="PayRelief AI">
-      <a class="brand" href="#chatMessages" aria-label="PayRelief AI home">
-        <span class="brand__mark">PR</span>
-        <span class="brand__copy">
-          <strong>PayRelief AI</strong>
-          <small>Hexforce · All Banks</small>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="PayRelief home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M18 4 7 18h8l-1 10 11-15h-8l1-9Z" fill="currentColor"/></svg>
         </span>
+        <span class="brand__copy"><strong>PayRelief</strong><small>Support workspace</small></span>
       </a>
-      <span class="mode-pill">🏦 Works for All Banks</span>
+      <span class="mode-pill"><span class="status-dot"></span> Portfolio demo</span>
     </header>
-
-    <main class="support-shell">
-      <section class="chat-panel" aria-label="Payment support chatbot">
+    <main class="workspace">
+      <aside class="guide">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Payment assistance</p>
+        <h1>Payment help,<br>step by step.</h1>
+        <p class="guide__intro">Turn a payment issue into a clear action plan and a support-ready case file.</p>
+        <div class="guide__divider"></div>
+        <p class="section-label">How it works</p>
+        <ol class="steps">
+          <li class="is-current" data-step="1"><span class="step-number">01</span><span><strong>Choose a language</strong><small>English, Hindi or Marathi</small></span></li>
+          <li data-step="2"><span class="step-number">02</span><span><strong>Describe the issue</strong><small>Select a topic or type a message</small></span></li>
+          <li data-step="3"><span class="step-number">03</span><span><strong>Review your case</strong><small>Get steps and a proof checklist</small></span></li>
+        </ol>
+        <div class="demo-note"><span class="note-icon" aria-hidden="true">i</span><p><strong>About this demo</strong><br>Guidance runs locally using sample rules. No bank connection or live payment status.</p></div>
+      </aside>
+      <section class="chat-panel" aria-label="Payment support assistant">
         <div class="chat-head">
-          <p class="eyebrow">Universal Payment Rescue · All Indian Banks &amp; UPI Apps</p>
-          <h1>Tell me what happened.</h1>
+          <span class="assistant-icon" aria-hidden="true">P</span>
+          <div><p class="section-label">Support assistant</p><h2>Payment workspace</h2></div>
+          <span class="session-pill">Local session</span>
         </div>
-
-        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-
-        <section class="language-panel" id="languagePanel" aria-label="Choose language">
-          <button class="language-chip" type="button" data-lang="en">English</button>
-          <button class="language-chip" type="button" data-lang="hi">Hindi / Hinglish</button>
-          <button class="language-chip" type="button" data-lang="mr">Marathi</button>
-        </section>
-
-        <section class="route-panel" id="routePanel" aria-label="Choose payment issue" hidden>
-          <div class="route-panel__head">
-            <p class="eyebrow" id="issuePanelEyebrow">Choose your issue</p>
-            <button class="text-button" type="button" id="changeLangBtn">Change language</button>
-          </div>
-          <div class="issue-grid" id="issueGrid"></div>
-        </section>
-
-        <section class="email-drawer" id="emailDrawer" hidden aria-label="Escalation email">
-          <div class="email-drawer__top">
-            <div>
-              <p class="eyebrow">Escalation email</p>
-              <h2 id="emailTitle">Level 3 Nodal Officer</h2>
+        <div class="chat-content">
+          <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions"></div>
+          <section class="language-panel" id="languagePanel" aria-label="Choose language">
+            <p class="section-label">Select your language</p>
+            <div class="language-options">
+              <button class="language-chip" type="button" data-lang="en">English <span>→</span></button>
+              <button class="language-chip" type="button" data-lang="hi">Hindi / Hinglish <span>→</span></button>
+              <button class="language-chip" type="button" data-lang="mr">Marathi <span>→</span></button>
             </div>
-            <button class="copy-button" id="copyEmailBtn" type="button">Copy</button>
-          </div>
-          <pre id="emailOutput"></pre>
-        </section>
-
-        <section class="case-file" id="caseFile" hidden aria-label="AI generated case file">
-          <div class="case-file__top">
-            <div>
-              <p class="eyebrow" id="caseFileEyebrow">AI Case File</p>
-              <h2 id="caseFileTitle">Support-ready summary</h2>
+          </section>
+          <section class="route-panel" id="routePanel" aria-label="Choose payment issue" hidden>
+            <div class="route-panel__head">
+              <p class="section-label" id="issuePanelEyebrow">Choose your issue</p>
+              <button class="text-button" type="button" id="changeLangBtn">Change language</button>
             </div>
-            <div class="case-file__actions">
-              <button class="copy-button" id="copyCaseBtn" type="button">Copy Case</button>
-              <button class="back-button" id="newIssueBtn" type="button">↩ New Issue</button>
+            <div class="issue-grid" id="issueGrid"></div>
+            <button class="text-button more-button" id="moreIssuesBtn" type="button" aria-expanded="false">Show all issues</button>
+          </section>
+          <section class="case-file" id="caseFile" hidden aria-label="Support case file">
+            <div class="case-file__top">
+              <div><p class="section-label" id="caseFileEyebrow">Case file</p><h2 id="caseFileTitle">Support-ready summary</h2></div>
+              <div class="case-file__actions">
+                <button class="copy-button" id="copyCaseBtn" type="button">Copy case</button>
+                <button class="text-button" id="newIssueBtn" type="button">New issue</button>
+              </div>
             </div>
-          </div>
-          <div class="case-file__grid" id="caseFileGrid"></div>
-          <pre id="caseFileSummary"></pre>
-        </section>
-
-        <form class="composer" id="reliefForm" autocomplete="off">
-          <label class="sr-only" for="problemInput">Describe your payment issue</label>
-          <textarea id="problemInput" name="problem" rows="1" placeholder="Select language first..." disabled></textarea>
-          <button class="send-button" id="sendBtn" type="submit" disabled>Send</button>
-        </form>
+            <div class="case-file__grid" id="caseFileGrid"></div>
+            <details class="summary-details"><summary>View copy-ready summary</summary><pre id="caseFileSummary"></pre></details>
+          </section>
+          <section class="email-drawer" id="emailDrawer" hidden aria-label="Escalation email">
+            <div class="email-drawer__top">
+              <div><p class="section-label">Editable template</p><h2 id="emailTitle">Escalation email</h2></div>
+              <button class="copy-button" id="copyEmailBtn" type="button">Copy email</button>
+            </div>
+            <p class="template-note">Replace placeholders and verify the official recipient and applicable timelines before sending.</p>
+            <label class="sr-only" for="emailOutput">Edit escalation email</label>
+            <textarea id="emailOutput" rows="12"></textarea>
+          </section>
+          <form class="composer" id="reliefForm" autocomplete="off">
+            <label class="sr-only" for="problemInput">Describe your payment issue</label>
+            <textarea id="problemInput" name="problem" rows="1" maxlength="1500" placeholder="Choose a language to start" disabled></textarea>
+            <button class="send-button" id="sendBtn" type="submit" disabled>Send <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="composer-hint">Use fictional details. Avoid entering sensitive payment information.</p>
+        </div>
       </section>
     </main>
+    <footer>PayRelief <span>·</span> Team Hexforce <span>·</span> Local prototype</footer>
   </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

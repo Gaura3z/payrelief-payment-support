@@ -1,4 +1,4 @@
-/* Razor-Relief AI
+/* PayRelief AI
    Team Hexforce | No-API multilingual mock engine
    Plain JavaScript only. No network calls. No API keys.
 */
@@ -7,8 +7,8 @@
 
 const LANG_TEXT = {
   en: {
-    botName: "Razor-Relief AI",
-    greetingTitle: "Hi, I am Razor-Relief.",
+    botName: "PayRelief assistant",
+    greetingTitle: "Welcome to PayRelief.",
     greetingBody: "Choose your language. I will route your payment issue and create a support-ready case file.",
     chooseIssue: "Choose your issue",
     changeLanguage: "Change language",
@@ -17,12 +17,12 @@ const LANG_TEXT = {
     thinking: "Checking the best path...",
     redirected: "Redirecting you to the AI chatbot...",
     pathsReady: "Refund, UPI, card, fraud, merchant and subscription paths are ready.",
-    emailTitle: "Level 3 Nodal Officer",
+    emailTitle: "Refund escalation template",
     copied: "Copied.",
     copyFallback: "Select the text and press Ctrl+C.",
     confidence: "confidence",
     noApi: "No API call made.",
-    caseFileEyebrow: "AI Case File",
+    caseFileEyebrow: "Case file",
     caseFileTitle: "Support-ready summary",
     copyCase: "Copy Case",
     caseCopied: "Case file copied.",
@@ -33,8 +33,8 @@ const LANG_TEXT = {
     supportSummary: "Support summary"
   },
   hi: {
-    botName: "Razor-Relief AI",
-    greetingTitle: "नमस्ते, मैं Razor-Relief हूँ।",
+    botName: "PayRelief",
+    greetingTitle: "नमस्ते, मैं PayRelief हूँ।",
     greetingBody: "भाषा चुनिए। मैं आपकी पेमेंट समस्या को सही रास्ते पर ले जाऊँगा और सपोर्ट के लिए केस फाइल बनाऊँगा।",
     chooseIssue: "अपनी समस्या चुनिए",
     changeLanguage: "भाषा बदलें",
@@ -59,8 +59,8 @@ const LANG_TEXT = {
     supportSummary: "सपोर्ट सारांश"
   },
   mr: {
-    botName: "Razor-Relief AI",
-    greetingTitle: "नमस्कार, मी Razor-Relief आहे.",
+    botName: "PayRelief",
+    greetingTitle: "नमस्कार, मी PayRelief आहे.",
     greetingBody: "भाषा निवडा. मी तुमची पेमेंट समस्या योग्य मार्गाने सोडवायला मदत करेन आणि सपोर्टसाठी केस फाइल तयार करेन.",
     chooseIssue: "तुमची समस्या निवडा",
     changeLanguage: "भाषा बदला",
@@ -163,7 +163,7 @@ const SCENARIOS = [
     },
     response: {
       en: {
-        title: "UPI handoff timeout",
+        title: "Payment debited, order unconfirmed",
         summary: "Bank debit happened, but merchant confirmation did not finish.",
         steps: ["Do not retry immediately from the same bank app.", "Save screenshot of debit, UTR, and failed order page.", "Wait 24-48 hours for auto-reversal, then contact merchant if needed."],
         timeline: "Wait 24-48 hours for auto-reversal before repeating payment.",
@@ -171,7 +171,7 @@ const SCENARIOS = [
         supportSummary: "Amount was debited but order was not confirmed. UTR: [UTR], amount: Rs [amount], time: [time]. Please confirm whether the payment was captured or initiate reversal/refund."
       },
       hi: {
-        title: "UPI हैंडऑफ टाइमआउट",
+        title: "पैसा कटा, ऑर्डर अपुष्ट",
         summary: "बैंक से पैसा कट गया, लेकिन मर्चेंट की पुष्टि पूरी नहीं हुई।",
         steps: ["उसी बैंक ऐप से तुरंत दोबारा पेमेंट न करें।", "डेबिट स्क्रीनशॉट, UTR और फेल्ड ऑर्डर पेज सुरक्षित रखें।", "24-48 घंटे ऑटो-रिवर्सल के लिए प्रतीक्षा करें, फिर जरूरत हो तो मर्चेंट से संपर्क करें।"],
         timeline: "दोबारा पेमेंट करने से पहले 24-48 घंटे ऑटो-रिवर्सल की प्रतीक्षा करें।",
@@ -179,7 +179,7 @@ const SCENARIOS = [
         supportSummary: "राशि कट गई है, लेकिन ऑर्डर कन्फर्म नहीं हुआ। UTR: [UTR], राशि: Rs [amount], समय: [time]। कृपया बताएं कि पेमेंट कैप्चर हुआ है या रिवर्सल/रिफंड शुरू करें।"
       },
       mr: {
-        title: "UPI हँडऑफ टाइमआउट",
+        title: "पैसे कटले, ऑर्डर अपुष्ट",
         summary: "बँकेतून पैसे कटले, पण व्यापाऱ्याकडील पुष्टी पूर्ण झाली नाही.",
         steps: ["त्याच बँक अॅपमधून लगेच पुन्हा पेमेंट करू नका.", "डेबिट स्क्रीनशॉट, UTR आणि फेल्ड ऑर्डर पेज जतन करा.", "24-48 तास ऑटो-रिव्हर्सलची प्रतीक्षा करा, मग गरज असल्यास व्यापाऱ्याशी संपर्क करा."],
         timeline: "पुन्हा पेमेंट करण्यापूर्वी 24-48 तास ऑटो-रिव्हर्सलची प्रतीक्षा करा.",
@@ -674,7 +674,7 @@ const FALLBACK = {
     en: {
       title: "Secure payment check",
       summary: "I could not detect one exact case, so use the safest route.",
-      steps: ["Keep Payment ID, UTR, date, amount, and screenshots ready.", "Never share OTP, CVV, UPI PIN, or screen-share access.", "Choose a matching issue option below for a sharper answer."],
+      steps: ["Keep Payment ID, UTR, date, amount, and screenshots ready.", "Never share OTP, CVV, UPI PIN, or screen-share access.", "Start a new issue and choose a matching topic for a more specific answer."],
       timeline: "Collect proof first, then contact the correct support channel.",
       nextAction: "Prepare basic payment proof",
       supportSummary: "I need help with a payment issue. Payment ID/UTR: [id], amount: Rs [amount], date: [date]. Please check the payment status and next action."
@@ -728,7 +728,7 @@ class MockAIEngine {
   }
 
   analyze(problemText) {
-    console.log("MockAIEngine.analyze: received input", problemText);
+    console.log("MockAIEngine.analyze: processing input locally");
     const scenario = this.matchScenario(problemText);
     this.lastScenario = scenario;
 
@@ -738,7 +738,7 @@ class MockAIEngine {
         const response = this.buildResponse(problemText, scenario);
         console.log("MockAIEngine.analyze: response ready", response.title);
         resolve(response);
-      }, 2000);
+      }, 450);
     });
   }
 
@@ -940,328 +940,217 @@ ${caseFile.supportSummary}`;
   }
 }
 
+
+
 const appState = {
   engine: new MockAIEngine("en"),
   isThinking: false,
   languageChosen: false,
+  showAll: false,
   latestCaseFileText: ""
 };
 
-function initApp() {
-  console.log("initApp: starting app");
-  bindEvents();
-  showStartupRedirect();
-  showGreeting();
+const byId = (id) => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
 
-function bindEvents() {
-  console.log("bindEvents: registering UI events");
-  document.querySelector("#languagePanel").addEventListener("click", handleLanguageClick);
-  document.querySelector("#changeLangBtn").addEventListener("click", resetLanguage);
-  document.querySelector("#issueGrid").addEventListener("click", handleIssueClick);
-  document.querySelector("#reliefForm").addEventListener("submit", handleSubmit);
-  document.querySelector("#problemInput").addEventListener("input", autoResizeInput);
-  document.querySelector("#copyEmailBtn").addEventListener("click", copyEmail);
-  document.querySelector("#copyCaseBtn").addEventListener("click", copyCaseFile);
+function setStep(step) {
+  document.querySelectorAll("[data-step]").forEach((item) => {
+    item.classList.toggle("is-current", Number(item.dataset.step) === step);
+  });
 }
 
-function showStartupRedirect() {
-  console.log("showStartupRedirect: showing redirect animation");
-  const startup = document.querySelector("#startup");
-  window.setTimeout(() => {
-    startup.classList.add("startup--done");
-    window.setTimeout(() => {
-      startup.hidden = true;
-    }, 360);
-  }, 1250);
+function addMessage(type, label, body) {
+  const item = document.createElement("article");
+  item.className = `message message--${type}`;
+  item.innerHTML = `<div class="message__label">${escapeHTML(label)}</div><div class="message__bubble">${body}</div>`;
+  byId("chatMessages").appendChild(item);
+  return item;
 }
 
 function showGreeting() {
-  console.log("showGreeting: greeting customer");
   const text = appState.engine.getText();
-  addBotMessage({
-    title: text.greetingTitle,
-    summary: text.greetingBody,
-    steps: []
-  });
+  addMessage("bot", text.botName, `<h3>${escapeHTML(text.greetingTitle)}</h3><p>${escapeHTML(text.greetingBody)}</p>`);
 }
 
-function handleLanguageClick(event) {
-  console.log("handleLanguageClick: language selected");
+function chooseLanguage(event) {
   const button = event.target.closest("[data-lang]");
-  if (!button) return;
-
+  if (!button || appState.isThinking) return;
   appState.engine.setLanguage(button.dataset.lang);
   appState.languageChosen = true;
-  const text = appState.engine.getText();
-
+  appState.showAll = false;
   document.documentElement.lang = button.dataset.lang;
-  document.querySelector("#problemInput").disabled = false;
-  document.querySelector("#sendBtn").disabled = false;
-  document.querySelector("#problemInput").placeholder = text.placeholder;
-  document.querySelector("#sendBtn").textContent = text.send;
-  document.querySelector("#issuePanelEyebrow").textContent = text.chooseIssue;
-  document.querySelector("#changeLangBtn").textContent = text.changeLanguage;
-  document.querySelector("#emailTitle").textContent = text.emailTitle;
-  document.querySelector("#caseFileEyebrow").textContent = text.caseFileEyebrow;
-  document.querySelector("#caseFileTitle").textContent = text.caseFileTitle;
-  document.querySelector("#copyCaseBtn").textContent = text.copyCase;
-
-  addUserMessage(button.textContent.trim());
-  showRedirecting(text.redirected);
-}
-
-function showRedirecting(message) {
-  console.log("showRedirecting: animating route reveal");
-  const languagePanel = document.querySelector("#languagePanel");
-  languagePanel.classList.add("is-leaving");
-  showThinkingMessage(message);
-
-  window.setTimeout(() => {
-    languagePanel.hidden = true;
-    removeThinkingMessage();
-    renderIssueGrid();
-    document.querySelector("#routePanel").hidden = false;
-    document.querySelector("#routePanel").classList.add("is-ready");
-    addBotMessage({
-      title: appState.engine.getText().chooseIssue,
-      summary: appState.engine.getText().pathsReady,
-      steps: []
-    });
-  }, 650);
-}
-
-function resetLanguage() {
-  console.log("resetLanguage: returning to language choice");
-  appState.languageChosen = false;
-  document.querySelector("#routePanel").hidden = true;
-  document.querySelector("#emailDrawer").hidden = true;
-  document.querySelector("#caseFile").hidden = true;
-  document.querySelector("#problemInput").disabled = true;
-  document.querySelector("#sendBtn").disabled = true;
-  document.querySelector("#problemInput").value = "";
-  document.querySelector("#problemInput").placeholder = "Select language first...";
-  const panel = document.querySelector("#languagePanel");
-  panel.hidden = false;
-  panel.classList.remove("is-leaving");
-  addBotMessage({
-    title: LANG_TEXT.en.greetingTitle,
-    summary: LANG_TEXT.en.greetingBody,
-    steps: []
-  });
+  const text = appState.engine.getText();
+  byId("languagePanel").hidden = true;
+  byId("routePanel").hidden = false;
+  byId("problemInput").disabled = false;
+  byId("problemInput").placeholder = text.placeholder;
+  byId("sendBtn").disabled = false;
+  byId("sendBtn").textContent = text.send;
+  byId("issuePanelEyebrow").textContent = text.chooseIssue;
+  byId("changeLangBtn").textContent = text.changeLanguage;
+  byId("emailTitle").textContent = text.emailTitle;
+  byId("caseFileEyebrow").textContent = text.caseFileEyebrow;
+  byId("caseFileTitle").textContent = text.caseFileTitle;
+  byId("copyCaseBtn").textContent = text.copyCase;
+  renderIssueGrid();
+  setStep(2);
 }
 
 function renderIssueGrid() {
-  console.log("renderIssueGrid: rendering many issue options");
-  const grid = document.querySelector("#issueGrid");
-  grid.innerHTML = appState.engine
-    .getIssueOptions()
-    .map(
-      (issue, index) => `
-        <button class="issue-card issue-card--${issue.accent}" type="button" data-prompt="${escapeAttribute(issue.prompt)}" style="--delay:${index * 34}ms">
-          <span>${escapeHTML(issue.label)}</span>
-        </button>
-      `
-    )
-    .join("");
+  const options = appState.engine.getIssueOptions();
+  const visible = appState.showAll ? options : options.slice(0, 4);
+  byId("issueGrid").innerHTML = visible.map((issue) =>
+    `<button class="issue-card" type="button" data-issue="${escapeHTML(issue.id)}">${escapeHTML(issue.label)}</button>`
+  ).join("");
+  byId("moreIssuesBtn").textContent = appState.showAll ? "Show fewer issues" : `Show all ${options.length} issues`;
+  byId("moreIssuesBtn").setAttribute("aria-expanded", String(appState.showAll));
 }
 
-function handleIssueClick(event) {
-  console.log("handleIssueClick: issue option selected");
-  const button = event.target.closest("[data-prompt]");
-  if (!button || appState.isThinking) return;
-  analyzeAndRender(button.dataset.prompt);
+function resetLanguage() {
+  if (appState.isThinking) return;
+  appState.languageChosen = false;
+  appState.engine.setLanguage("en");
+  document.documentElement.lang = "en";
+  byId("chatMessages").replaceChildren();
+  byId("routePanel").hidden = true;
+  byId("caseFile").hidden = true;
+  byId("emailDrawer").hidden = true;
+  byId("languagePanel").hidden = false;
+  byId("problemInput").value = "";
+  byId("problemInput").placeholder = "Choose a language to start";
+  byId("problemInput").disabled = true;
+  byId("sendBtn").disabled = true;
+  byId("sendBtn").textContent = "Send";
+  setStep(1);
+  showGreeting();
 }
 
-function handleSubmit(event) {
-  console.log("handleSubmit: customer submitted text");
-  event.preventDefault();
-  const input = document.querySelector("#problemInput");
-  const value = input.value.trim();
-  if (!value || appState.isThinking || !appState.languageChosen) return;
-  input.value = "";
-  autoResizeInput();
-  analyzeAndRender(value);
+function newIssue() {
+  if (appState.isThinking) return;
+  byId("chatMessages").replaceChildren();
+  byId("caseFile").hidden = true;
+  byId("emailDrawer").hidden = true;
+  byId("routePanel").hidden = false;
+  byId("problemInput").value = "";
+  byId("problemInput").style.height = "auto";
+  appState.latestCaseFileText = "";
+  appState.showAll = false;
+  renderIssueGrid();
+  setStep(2);
+  byId("routePanel").scrollIntoView({ block: "nearest" });
 }
 
-async function analyzeAndRender(problemText) {
-  console.log("analyzeAndRender: running mock AI flow");
+async function analyzeAndRender(problemText, scenarioId) {
+  if (appState.isThinking || !appState.languageChosen) return;
   appState.isThinking = true;
-  setBusy(true);
-  document.querySelector("#emailDrawer").hidden = true;
-  document.querySelector("#caseFile").hidden = true;
-  addUserMessage(problemText);
-  showThinkingMessage(appState.engine.getText().thinking);
-
-  const response = await appState.engine.analyze(problemText);
-
-  removeThinkingMessage();
-  addBotMessage(response);
-  renderCaseFile(response.caseFile);
-  if (response.canEscalate) showEscalationEmail(response.action);
-  setBusy(false);
-  appState.isThinking = false;
-}
-
-function addUserMessage(text) {
-  console.log("addUserMessage: adding customer bubble");
-  addMessage("user", "You", `<p>${escapeHTML(text)}</p>`);
-}
-
-function addBotMessage(response) {
-  console.log("addBotMessage: adding support bubble");
+  byId("sendBtn").disabled = true;
+  byId("problemInput").disabled = true;
+  byId("routePanel").hidden = true;
+  byId("caseFile").hidden = true;
+  byId("emailDrawer").hidden = true;
   const text = appState.engine.getText();
-  const confidence = response.confidence
-    ? `<span>${response.confidence}% ${escapeHTML(text.confidence)}</span>`
-    : "";
-  const steps = response.steps.length
-    ? `<ol>${response.steps.map((step) => `<li>${escapeHTML(step)}</li>`).join("")}</ol>`
-    : "";
-  const action = response.canEscalate
-    ? `<button class="inline-action" type="button" data-escalate="true">${escapeHTML(response.action)}</button>`
-    : "";
-  const footer = response.footer ? `<small>${escapeHTML(response.footer)}</small>` : "";
-
-  const body = `
-    <h3>${escapeHTML(response.title)}</h3>
-    <p>${escapeHTML(response.summary)}</p>
-    ${steps}
-    ${action}
-    ${footer}
-  `;
-
-  addMessage("bot", `${text.botName} ${confidence}`, body, response.accent || "yellow");
-
-  const latest = document.querySelector("#chatMessages .message:last-child [data-escalate]");
-  if (latest) latest.addEventListener("click", () => showEscalationEmail(response.action));
-}
-
-function addMessage(type, label, html, accent = "") {
-  console.log("addMessage: rendering message", type);
-  const messages = document.querySelector("#chatMessages");
-  const item = document.createElement("article");
-  item.className = `message message--${type} ${accent ? `message--${accent}` : ""}`;
-  item.innerHTML = `
-    <div class="message__label">${label}</div>
-    <div class="message__bubble">${html}</div>
-  `;
-  messages.appendChild(item);
-  scrollChatToBottom();
-}
-
-function showThinkingMessage(label) {
-  console.log("showThinkingMessage: showing animated thinking");
-  const messages = document.querySelector("#chatMessages");
-  const item = document.createElement("article");
-  item.className = "message message--bot message--thinking";
-  item.id = "thinkingMessage";
-  item.innerHTML = `
-    <div class="message__label">${escapeHTML(appState.engine.getText().botName)}</div>
-    <div class="message__bubble">
-      <span class="loader-dot"></span>
-      <span class="loader-dot"></span>
-      <span class="loader-dot"></span>
-      <span>${escapeHTML(label)}</span>
-    </div>
-  `;
-  messages.appendChild(item);
-  scrollChatToBottom();
-}
-
-function removeThinkingMessage() {
-  console.log("removeThinkingMessage: removing animated thinking");
-  const thinking = document.querySelector("#thinkingMessage");
-  if (thinking) thinking.remove();
+  addMessage("user", "You", `<p>${escapeHTML(problemText)}</p>`);
+  const thinking = addMessage("bot", text.botName, `<p>${escapeHTML(text.thinking)}</p>`);
+  thinking.classList.add("message--thinking");
+  try {
+    const scenario = SCENARIOS.find((item) => item.id === scenarioId);
+    const response = scenario
+      ? await new Promise((resolve) => window.setTimeout(() => resolve(appState.engine.buildResponse(problemText, scenario)), 450))
+      : await appState.engine.analyze(problemText);
+    thinking.remove();
+    const steps = response.steps.map((step) => `<li>${escapeHTML(step)}</li>`).join("");
+    const result = addMessage("bot", text.botName, `<h3>${escapeHTML(response.title)}</h3><p>${escapeHTML(response.summary)}</p>${steps ? `<ol>${steps}</ol>` : ""}`);
+    if (response.canEscalate) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "inline-action";
+      button.textContent = "View escalation template";
+      button.addEventListener("click", showEscalationEmail);
+      result.querySelector(".message__bubble").appendChild(button);
+    }
+    renderCaseFile(response.caseFile);
+    setStep(3);
+    result.scrollIntoView({ block: "start", behavior: "smooth" });
+  } catch (error) {
+    thinking.remove();
+    console.error("Local guidance could not be generated", error);
+    addMessage("bot", text.botName, "<p>Unable to prepare guidance. Please try another issue.</p>");
+    byId("routePanel").hidden = false;
+  } finally {
+    appState.isThinking = false;
+    byId("sendBtn").disabled = false;
+    byId("problemInput").disabled = false;
+  }
 }
 
 function renderCaseFile(caseFile) {
-  console.log("renderCaseFile: rendering AI case file");
   const text = appState.engine.getText();
-  const drawer = document.querySelector("#caseFile");
-  const grid = document.querySelector("#caseFileGrid");
-  const summary = document.querySelector("#caseFileSummary");
-
-  grid.innerHTML = `
-    <article><span>${escapeHTML(text.role)}</span><strong>${escapeHTML(caseFile.role)}</strong></article>
-    <article><span>${escapeHTML(text.nextAction)}</span><strong>${escapeHTML(caseFile.nextAction)}</strong></article>
-    <article><span>${escapeHTML(text.timeline)}</span><strong>${escapeHTML(caseFile.timeline)}</strong></article>
-    <article><span>${escapeHTML(text.proof)}</span><strong>${caseFile.proof.map((item) => escapeHTML(item)).join(", ")}</strong></article>
-  `;
-
+  const fields = [
+    [text.role, caseFile.role], [text.nextAction, caseFile.nextAction],
+    [text.timeline, caseFile.timeline], [text.proof, caseFile.proof.join(", ")]
+  ];
+  byId("caseFileGrid").innerHTML = fields.map(([label, value]) =>
+    `<article><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></article>`
+  ).join("");
   appState.latestCaseFileText = appState.engine.formatCaseFileText(caseFile);
-  summary.textContent = appState.latestCaseFileText;
-  drawer.hidden = false;
-  scrollChatToBottom();
+  byId("caseFileSummary").textContent = appState.latestCaseFileText;
+  byId("caseFile").hidden = false;
 }
 
 function showEscalationEmail() {
-  console.log("showEscalationEmail: opening email drawer");
-  const drawer = document.querySelector("#emailDrawer");
-  const emailOutput = document.querySelector("#emailOutput");
-  emailOutput.textContent = appState.engine.generateEscalationEmail();
-  drawer.hidden = false;
-  scrollChatToBottom();
+  byId("emailOutput").value = appState.engine.generateEscalationEmail();
+  byId("emailDrawer").hidden = false;
+  byId("emailDrawer").scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
-async function copyEmail() {
-  console.log("copyEmail: copying escalation email");
-  const text = document.querySelector("#emailOutput").textContent;
-  await copyText(text, appState.engine.getText().copied);
-}
-
-async function copyCaseFile() {
-  console.log("copyCaseFile: copying AI case file");
-  await copyText(appState.latestCaseFileText, appState.engine.getText().caseCopied);
-}
-
+let toastTimer;
 async function copyText(value, successMessage) {
-  console.log("copyText: copying text");
-  const toast = document.querySelector("#toast");
+  const toast = byId("toast");
   try {
+    if (!navigator.clipboard) throw new Error("Clipboard unavailable");
     await navigator.clipboard.writeText(value);
     toast.textContent = successMessage;
-  } catch (error) {
-    console.log("copyText: clipboard failed", error);
+  } catch {
     toast.textContent = appState.engine.getText().copyFallback;
   }
   toast.classList.add("toast--visible");
-  window.setTimeout(() => toast.classList.remove("toast--visible"), 1800);
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("toast--visible"), 2400);
 }
 
-function setBusy(isBusy) {
-  console.log("setBusy: changing busy state", isBusy);
-  document.querySelector("#sendBtn").disabled = isBusy;
-  document.querySelector("#problemInput").disabled = isBusy;
-}
-
-function autoResizeInput() {
-  console.log("autoResizeInput: resizing composer");
-  const input = document.querySelector("#problemInput");
-  input.style.height = "auto";
-  input.style.height = `${Math.min(input.scrollHeight, 110)}px`;
-}
-
-function scrollChatToBottom() {
-  console.log("scrollChatToBottom: keeping latest message visible");
-  const messages = document.querySelector("#chatMessages");
-  window.requestAnimationFrame(() => {
-    messages.scrollTop = messages.scrollHeight;
+document.addEventListener("DOMContentLoaded", () => {
+  showGreeting();
+  byId("languagePanel").addEventListener("click", chooseLanguage);
+  byId("changeLangBtn").addEventListener("click", resetLanguage);
+  byId("moreIssuesBtn").addEventListener("click", () => {
+    appState.showAll = !appState.showAll;
+    renderIssueGrid();
   });
-}
-
-function escapeHTML(value) {
-  console.log("escapeHTML: escaping HTML");
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function escapeAttribute(value) {
-  console.log("escapeAttribute: escaping attribute");
-  return escapeHTML(value);
-}
-
-document.addEventListener("DOMContentLoaded", initApp);
+  byId("issueGrid").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-issue]");
+    if (!button) return;
+    const scenario = SCENARIOS.find((item) => item.id === button.dataset.issue);
+    if (scenario) analyzeAndRender(scenario.prompt[appState.engine.language], scenario.id);
+  });
+  byId("reliefForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = byId("problemInput");
+    const value = input.value.trim();
+    if (!value || appState.isThinking || !appState.languageChosen) return;
+    input.value = "";
+    input.style.height = "auto";
+    analyzeAndRender(value);
+  });
+  byId("problemInput").addEventListener("input", (event) => {
+    const input = event.target;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 110)}px`;
+  });
+  byId("newIssueBtn").addEventListener("click", newIssue);
+  byId("copyCaseBtn").addEventListener("click", () => copyText(appState.latestCaseFileText, appState.engine.getText().caseCopied));
+  byId("copyEmailBtn").addEventListener("click", () => copyText(byId("emailOutput").value, appState.engine.getText().copied));
+});

@@ -15,7 +15,11 @@ desktop.ini
 
 # Node (if we add build tools later)
 node_modules/
-package-lock.json
+dist/
 
 # Logs
 *.log
+
+playwright-report/
+test-results/
+*.zip
