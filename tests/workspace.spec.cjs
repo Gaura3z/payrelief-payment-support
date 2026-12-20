@@ -1,57 +1,54 @@
 const { test, expect } = require("@playwright/test");
 
-test("language selection and expanded issue routes", async ({ page }) => {
+test("overview opens a local inference and saves a review", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Welcome to PayRelief." })).toBeVisible();
-  await page.getByRole("button", { name: "English" }).click();
-  await expect(page.locator(".issue-card")).toHaveCount(4);
-  await page.getByRole("button", { name: /Show all/ }).click();
-  await expect(page.locator(".issue-card")).toHaveCount(12);
-  await page.getByRole("button", { name: "Change language" }).click();
-  await page.getByRole("button", { name: "Marathi" }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "mr");
+  await expect(page.getByRole("heading", { name: "Payment intelligence lab" })).toBeVisible();
+  await page.getByRole("button", { name: "Open triage console" }).click();
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator(".prediction-box")).toContainText("Payment failed");
+  await page.locator("#reviewLabel").selectOption("failed");
+  await page.getByRole("button", { name: "Save label" }).click();
+  await expect(page.locator("#toast")).toContainText("Review label saved");
+  await page.getByRole("link", { name: "Run history" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await page.getByRole("button", { name: "Clear history" }).click();
+  await expect(page.getByText("No runs yet")).toBeVisible();
 });
-
-test("refund case, editable template and new issue", async ({ page, context }) => {
+test("evaluation matrix and knowledge search work", async ({ page }) => {
+  await page.goto("/#evaluation");
+  await expect(page.getByRole("heading", { name: "Confusion matrix" })).toBeVisible();
+  await page.locator("[data-cell='0,0']").click();
+  await expect(page.locator("#cellDetails")).toContainText("Refund delay");
+  await page.getByRole("link", { name: "Knowledge base" }).click();
+  await page.locator("#knowledgeSearch").fill("settlement");
+  await expect(page.locator(".knowledge-card").first()).toBeVisible();
+  await page.locator("#knowledgeSearch").fill("xyz no matching document");
+  await expect(page.getByText("No articles match your search.")).toBeVisible();
+});
+test("refund case and editable email", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
-  await page.getByRole("button", { name: "English" }).click();
-  await page.locator('[data-issue="refund"]').click();
-  await expect(page.locator("#caseFile")).toBeVisible();
-  await page.getByRole("button", { name: "Copy case" }).click();
-  await expect(page.locator("#toast")).toContainText("copied");
-  await page.getByRole("button", { name: "View escalation template" }).click();
-  await expect(page.locator("#emailDrawer")).toBeVisible();
-  await page.locator("#emailOutput").fill("Subject: Fictional demo");
+  await page.goto("/#triage");
+  await page.locator("#sampleSelect").selectOption("1");
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator(".prediction-box")).toContainText("Refund delay");
+  await page.getByText("Refund escalation template").click();
+  await page.locator("#emailTemplate").fill("Fictional refund request");
   await page.getByRole("button", { name: "Copy email" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Subject: Fictional demo");
-  await page.getByRole("button", { name: "New issue" }).click();
-  await expect(page.locator("#routePanel")).toBeVisible();
-  await expect(page.locator("#caseFile")).toBeHidden();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Fictional refund request");
 });
-
-test("typed issue and fallback produce case files", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "English" }).click();
-  await page.locator("#problemInput").fill("My account was debited twice for one order");
-  await page.locator("#sendBtn").click();
-  await expect(page.locator("#caseFile")).toBeVisible();
-  await expect(page.locator("#chatMessages")).toContainText(/duplicate debit/i);
-  await page.getByRole("button", { name: "New issue" }).click();
-  await page.locator("#problemInput").fill("A curious purple umbrella");
-  await page.locator("#sendBtn").click();
-  await expect(page.locator("#caseFile")).toBeVisible();
-  await expect(page.locator("#chatMessages")).toContainText("Secure payment check");
-});
-
-test("mobile workspace fits and supports Hindi selection", async ({ page }) => {
+test("mobile navigation and inference fit viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Hindi / Hinglish" }).click();
-  await expect(page.locator("#routePanel")).toBeVisible();
-  await page.locator(".issue-card").first().click();
-  await expect(page.locator("#caseFile")).toBeVisible();
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  await page.getByRole("link", { name: "Triage console" }).click();
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator(".prediction-box")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
-
-
+test("mixed intent is sent to review", async ({ page }) => {
+  await page.goto("/#triage");
+  await page.locator("#sampleSelect").selectOption("5");
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator(".multi-notice")).toContainText("Multiple intents detected");
+  await expect(page.locator(".result-panel .decision")).toContainText("Review required");
+});

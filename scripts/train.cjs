@@ -1,0 +1,12 @@
+const fs = require("node:fs");
+const crypto = require("node:crypto");
+const data = require("../src/data.js");
+const engine = require("../src/engine.js");
+const examples = data.intents.flatMap((i) => i.train.map((text) => ({ text, label: i.id })));
+const model = engine.train(examples, data.intents.map((i) => i.id));
+model.trainingCount = examples.length;
+model.fingerprint = crypto.createHash("sha256").update(JSON.stringify(examples)).digest("hex").slice(0, 10);
+const json = JSON.stringify(model);
+fs.writeFileSync("src/model.js", "(function(root){const model=" + json + ";if(typeof module===\"object\"&&module.exports)module.exports=model;else root.PayReliefModel=model;})(typeof globalThis!==\"undefined\"?globalThis:this);\n");
+const evaluation = engine.evaluate(engine.createRuntime(model, data.intents), data.intents);
+console.log(JSON.stringify({ training: examples.length, holdout: evaluation.total, accuracy: evaluation.accuracy, macroF1: evaluation.macroF1, coverage: evaluation.coverage, selectiveAccuracy: evaluation.selectiveAccuracy, fingerprint: model.fingerprint }, null, 2));

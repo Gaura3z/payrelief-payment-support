@@ -5,7 +5,7 @@ const files = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/styles.css": ["styles.css", "text/css; charset=utf-8"],
-  "/mock-engine.js": ["mock-engine.js", "text/javascript; charset=utf-8"]
+  ...Object.fromEntries(["data.js", "engine.js", "model.js", "app.js"].map((name) => ["/" + name, [name, "text/javascript; charset=utf-8"]]))
 };
 const port = Number(process.env.PORT || 4173);
 http.createServer((request, response) => {

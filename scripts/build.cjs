@@ -3,7 +3,9 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const destination = path.join(root, "dist");
 fs.mkdirSync(destination, { recursive: true });
-for (const file of ["index.html", "styles.css", "mock-engine.js"]) {
+// Remove the asset emitted by the previous version of the static build.
+fs.rmSync(path.join(destination, "mock-engine.js"), { force: true });
+for (const file of ["index.html", "styles.css", "data.js", "engine.js", "model.js", "app.js"]) {
   fs.copyFileSync(path.join(root, "src", file), path.join(destination, file));
 }
 console.log("Static site built in dist/");

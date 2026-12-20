@@ -2,93 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="PayRelief is a local, multilingual payment support guidance prototype.">
-  <title>PayRelief | Payment support workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111a2c">
+  <meta name="description" content="PayRelief is an inspectable payment-intent classification and retrieval lab.">
+  <title>PayRelief | Intelligence lab</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="mock-engine.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="PayRelief home">
-        <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M18 4 7 18h8l-1 10 11-15h-8l1-9Z" fill="currentColor"/></svg>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="PayRelief overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none"><path d="M9 22.5 20 8l11 7.5-11 14.2L9 22.5Z" stroke="white" stroke-width="2.7" stroke-linejoin="round"/><path d="m9 16.5 11 7.4 11-14M9 28.5 20 36l11-14.5" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
-        <span class="brand__copy"><strong>PayRelief</strong><small>Support workspace</small></span>
+        <span><strong>PayRelief</strong><small>Intelligence lab</small></span>
       </a>
-      <span class="mode-pill"><span class="status-dot"></span> Portfolio demo</span>
-    </header>
-    <main class="workspace">
-      <aside class="guide">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Payment assistance</p>
-        <h1>Payment help,<br>step by step.</h1>
-        <p class="guide__intro">Turn a payment issue into a clear action plan and a support-ready case file.</p>
-        <div class="guide__divider"></div>
-        <p class="section-label">How it works</p>
-        <ol class="steps">
-          <li class="is-current" data-step="1"><span class="step-number">01</span><span><strong>Choose a language</strong><small>English, Hindi or Marathi</small></span></li>
-          <li data-step="2"><span class="step-number">02</span><span><strong>Describe the issue</strong><small>Select a topic or type a message</small></span></li>
-          <li data-step="3"><span class="step-number">03</span><span><strong>Review your case</strong><small>Get steps and a proof checklist</small></span></li>
-        </ol>
-        <div class="demo-note"><span class="note-icon" aria-hidden="true">i</span><p><strong>About this demo</strong><br>Guidance runs locally using sample rules. No bank connection or live payment status.</p></div>
-      </aside>
-      <section class="chat-panel" aria-label="Payment support assistant">
-        <div class="chat-head">
-          <span class="assistant-icon" aria-hidden="true">P</span>
-          <div><p class="section-label">Support assistant</p><h2>Payment workspace</h2></div>
-          <span class="session-pill">Local session</span>
-        </div>
-        <div class="chat-content">
-          <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions"></div>
-          <section class="language-panel" id="languagePanel" aria-label="Choose language">
-            <p class="section-label">Select your language</p>
-            <div class="language-options">
-              <button class="language-chip" type="button" data-lang="en">English <span>→</span></button>
-              <button class="language-chip" type="button" data-lang="hi">Hindi / Hinglish <span>→</span></button>
-              <button class="language-chip" type="button" data-lang="mr">Marathi <span>→</span></button>
-            </div>
-          </section>
-          <section class="route-panel" id="routePanel" aria-label="Choose payment issue" hidden>
-            <div class="route-panel__head">
-              <p class="section-label" id="issuePanelEyebrow">Choose your issue</p>
-              <button class="text-button" type="button" id="changeLangBtn">Change language</button>
-            </div>
-            <div class="issue-grid" id="issueGrid"></div>
-            <button class="text-button more-button" id="moreIssuesBtn" type="button" aria-expanded="false">Show all issues</button>
-          </section>
-          <section class="case-file" id="caseFile" hidden aria-label="Support case file">
-            <div class="case-file__top">
-              <div><p class="section-label" id="caseFileEyebrow">Case file</p><h2 id="caseFileTitle">Support-ready summary</h2></div>
-              <div class="case-file__actions">
-                <button class="copy-button" id="copyCaseBtn" type="button">Copy case</button>
-                <button class="text-button" id="newIssueBtn" type="button">New issue</button>
-              </div>
-            </div>
-            <div class="case-file__grid" id="caseFileGrid"></div>
-            <details class="summary-details"><summary>View copy-ready summary</summary><pre id="caseFileSummary"></pre></details>
-          </section>
-          <section class="email-drawer" id="emailDrawer" hidden aria-label="Escalation email">
-            <div class="email-drawer__top">
-              <div><p class="section-label">Editable template</p><h2 id="emailTitle">Escalation email</h2></div>
-              <button class="copy-button" id="copyEmailBtn" type="button">Copy email</button>
-            </div>
-            <p class="template-note">Replace placeholders and verify the official recipient and applicable timelines before sending.</p>
-            <label class="sr-only" for="emailOutput">Edit escalation email</label>
-            <textarea id="emailOutput" rows="12"></textarea>
-          </section>
-          <form class="composer" id="reliefForm" autocomplete="off">
-            <label class="sr-only" for="problemInput">Describe your payment issue</label>
-            <textarea id="problemInput" name="problem" rows="1" maxlength="1500" placeholder="Choose a language to start" disabled></textarea>
-            <button class="send-button" id="sendBtn" type="submit" disabled>Send <span aria-hidden="true">→</span></button>
-          </form>
-          <p class="composer-hint">Use fictional details. Avoid entering sensitive payment information.</p>
-        </div>
-      </section>
-    </main>
-    <footer>PayRelief <span>·</span> Team Hexforce <span>·</span> Local prototype</footer>
+      <div class="sidebar-rule"></div>
+      <nav aria-label="Workspace navigation">
+        <p class="nav-label">Workspace</p>
+        <a href="#overview" data-nav="overview"><span data-icon="overview"></span>Overview</a>
+        <a href="#triage" data-nav="triage"><span data-icon="scan"></span>Triage console</a>
+        <a href="#history" data-nav="history"><span data-icon="history"></span>Run history</a>
+        <p class="nav-label nav-label--second">Model lab</p>
+        <a href="#evaluation" data-nav="evaluation"><span data-icon="chart"></span>Evaluation</a>
+        <a href="#knowledge" data-nav="knowledge"><span data-icon="book"></span>Knowledge base</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="model-indicator"><span class="pulse"></span><span><strong>Local model</strong><small>Inference available</small></span></div>
+        <div class="sidebar-version"><span>PayRelief lab</span><span>v1.0</span></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="header">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false"><span data-icon="menu"></span></button>
+        <span class="mobile-brand">PayRelief</span>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-sep">/</span><strong id="pageCrumb">Overview</strong></div>
+        <div class="header-right"><span class="environment"><span class="pulse"></span> Demo environment</span><span class="header-avatar" aria-label="PayRelief workspace">PR</span></div>
+      </header>
+      <main id="mainContent" tabindex="-1"></main>
+    </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>This workspace requires JavaScript to run local inference.</noscript>
 </body>
 </html>

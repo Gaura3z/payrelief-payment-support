@@ -1,0 +1,349 @@
+{
+  "model": {
+    "type": "TF-IDF multiclass logistic regression",
+    "fingerprint": "d3506c4495",
+    "trainingSamples": 144,
+    "epochs": 400,
+    "classes": [
+      "refund",
+      "failed",
+      "duplicate",
+      "unknown",
+      "settlement",
+      "subscription",
+      "card",
+      "upi",
+      "kyc",
+      "wrong_qr",
+      "dispute",
+      "international"
+    ]
+  },
+  "holdout": {
+    "samples": 36,
+    "correct": 34,
+    "accuracy": 0.9444444444444444,
+    "macroF1": 0.942857142857143,
+    "coverage": 0.6388888888888888,
+    "selectiveAccuracy": 1,
+    "perClass": [
+      {
+        "id": "refund",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "failed",
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "id": "duplicate",
+        "support": 3,
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "id": "unknown",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "settlement",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "subscription",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "card",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "upi",
+        "support": 3,
+        "precision": 0.75,
+        "recall": 1,
+        "f1": 0.8571428571428571
+      },
+      {
+        "id": "kyc",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "wrong_qr",
+        "support": 3,
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "f1": 0.8
+      },
+      {
+        "id": "dispute",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      {
+        "id": "international",
+        "support": 3,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    ],
+    "confusionMatrix": [
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "errors": [
+      {
+        "text": "Ek order ke liye double payment ho gaya",
+        "actual": "duplicate",
+        "predicted": "failed",
+        "accepted": false
+      },
+      {
+        "text": "Galat UPI ID pe paise bhej diye",
+        "actual": "wrong_qr",
+        "predicted": "upi",
+        "accepted": false
+      }
+    ]
+  },
+  "baseline": {
+    "type": "TF-IDF nearest centroid",
+    "correct": 33,
+    "total": 36,
+    "accuracy": 0.9166666666666666
+  },
+  "boundary": {
+    "samples": 8,
+    "rejected": 8,
+    "rows": [
+      {
+        "text": "How do I change the display language of this app",
+        "accepted": false
+      },
+      {
+        "text": "What is the weather tomorrow in Pune",
+        "accepted": false
+      },
+      {
+        "text": "Please recommend a recipe for dinner",
+        "accepted": false
+      },
+      {
+        "text": "My delivery address is incorrect",
+        "accepted": false
+      },
+      {
+        "text": "How can I download the monthly invoice",
+        "accepted": false
+      },
+      {
+        "text": "The merchant dashboard page will not load",
+        "accepted": false
+      },
+      {
+        "text": "I need to change the language of the website",
+        "accepted": false
+      },
+      {
+        "text": "Can you tell me about the company office hours",
+        "accepted": false
+      }
+    ]
+  },
+  "notes": [
+    "All examples are hand-authored synthetic data.",
+    "Scores are uncalibrated. Results do not estimate production performance.",
+    "Coverage and selective accuracy use the decision gate. Accuracy and F1 use top-1 predictions before gating."
+  ]
+}
