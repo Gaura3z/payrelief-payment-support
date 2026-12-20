@@ -2,7 +2,7 @@
 
 An interactive AI engineering workspace for payment-intent classification, evidence retrieval, and model evaluation. The model runs entirely in the browser.
 
-[Live workspace](https://gaura3z.github.io/payrelief/) · [Model evaluation report](docs/evaluation-report.json) · [Model card](docs/model-card.md)
+[Live workspace](https://gaura3z.github.io/payrelief-payment-support/) · [Model evaluation report](docs/evaluation-report.json) · [Model card](docs/model-card.md)
 
 ## What makes it useful
 
