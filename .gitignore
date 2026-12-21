@@ -23,3 +23,7 @@ dist/
 playwright-report/
 test-results/
 *.zip
+
+.env
+.env.*
+!.env.example

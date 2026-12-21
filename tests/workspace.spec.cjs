@@ -52,3 +52,24 @@ test("mixed intent is sent to review", async ({ page }) => {
   await expect(page.locator(".multi-notice")).toContainText("Multiple intents detected");
   await expect(page.locator(".result-panel .decision")).toContainText("Review required");
 });
+
+test("optional Gemini guidance and fallback are visible", async ({ page }) => {
+  await page.route("**/runtime-config.js", (route) => route.fulfill({
+    contentType: "text/javascript", body: "window.PayReliefConfig = { aiEnabled: true };"
+  }));
+  let succeed = true;
+  await page.route("**/api/guidance", (route) => route.fulfill({
+    json: succeed
+      ? { mode: "gemini", guidance: { summary: "Check the refund reference.", steps: ["Compare the statement."] } }
+      : { mode: "local", reason: "unavailable" }
+  }));
+  await page.goto("/#triage");
+  await page.locator("#sampleSelect").selectOption("1");
+  await page.locator("#useGemini").check();
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator("#guidanceArea")).toContainText("Gemini guidance");
+  succeed = false;
+  await page.getByRole("button", { name: "Run inference" }).click();
+  await expect(page.locator("#guidanceArea")).toContainText("Gemini was unavailable");
+  await expect(page.locator(".prediction-box")).toContainText("Refund delay");
+});

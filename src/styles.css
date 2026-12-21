@@ -275,3 +275,13 @@ select { min-height: 42px; }
 @media (max-width: 650px) {
   .matrix-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.ai-option { display: flex; align-items: flex-start; gap: 9px; padding: 11px; margin-top: 13px; border: 1px solid #dce2f3; border-radius: 10px; background: #f5f6ff; }
+.ai-option input { margin: 3px 0 0; accent-color: var(--accent); }
+.ai-option small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.ai-availability { margin-top: 11px; color: var(--muted); font-size: 11px; }
+.guidance-card { margin-top: 14px; padding: 13px; border: 1px solid #d6def6; border-radius: 11px; background: #f2f4ff; }
+.guidance-card p, .guidance-card li { font-size: 12px; color: #425373; }
+.guidance-card ol { padding-left: 19px; margin: 7px 0; }
+.guidance-card small, .guidance-label { color: #59688a; font-size: 11px; }
+.guidance-label { display: block; font-weight: 750; margin-bottom: 4px; color: #4658c4; }
+.local-guidance { background: #f7f9fc; border-color: var(--line); }

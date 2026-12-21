@@ -1,6 +1,6 @@
 # PayRelief Intelligence Lab
 
-An interactive AI engineering workspace for payment-intent classification, evidence retrieval, and model evaluation. The model runs entirely in the browser.
+An interactive AI engineering workspace for payment-intent classification, evidence retrieval, and model evaluation. The classifier runs in the browser, with optional Gemini guidance through a Node.js service.
 
 [Live workspace](https://gaura3z.github.io/payrelief-payment-support/) · [Model evaluation report](docs/evaluation-report.json) · [Model card](docs/model-card.md)
 
@@ -13,7 +13,8 @@ PayRelief explores a practical routing problem. A payment support team needs to 
 - **Decision gate** · Low-score, low-margin, and detected multi-intent predictions are marked for human review.
 - **Evaluation** · Held-out accuracy, macro F1, selective accuracy, coverage, per-class precision and recall, an interactive confusion matrix, and a nearest-centroid baseline.
 - **Review workflow** · Run fictional descriptions, inspect contributing features, save human labels, copy case summaries, and edit a refund email template.
-- **Local execution** · No API keys, backend, database, or live payment integration.
+- **Local execution** · Classification and retrieval work without an API key or backend.
+- **Optional Gemini guidance** · Opt-in structured summaries use the locally retrieved references. Local guidance remains available if generation fails.
 
 ## Measured results
 
@@ -124,7 +125,21 @@ To regenerate screenshots, keep `npm run dev` running and execute `npm run scree
 
 ## Deployment
 
-GitHub Pages serves `src/` through the workflow in `.github/workflows/pages.yml` on pushes to `main`. The build command also copies the static application to `dist/` for other static hosts. No server or database is required for inference.
+GitHub Pages serves `src/` through the workflow in `.github/workflows/pages.yml` on pushes to `main`. The static deployment uses local guidance. The build command also copies the static application to `dist/` for other static hosts.
+
+## Optional Gemini setup
+
+Run the Node service to enable Gemini. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to a newly issued key. Then run
+
+```bash
+npm run start:local
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). In **Triage console**, select **Use Gemini for guidance** and run an accepted example. This sends the entered description and matching reference articles to Google. Use fictional descriptions.
+
+For a hosted Node service, set `GEMINI_API_KEY` in the service environment and run `npm start`. The service listens on `PORT`. `GEMINI_MODEL` optionally overrides the default `gemini-3.5-flash-lite`. `GEMINI_DAILY_LIMIT` controls the number of generation attempts per 24-hour process window, defaulting to 50. Provider calls may incur charges.
+
+The service uses the [Gemini structured output API](https://ai.google.dev/gemini-api/docs/structured-output). It returns local guidance when the provider is unavailable, times out, returns an invalid response, or reaches the process limit. Ambiguous and multi-intent cases remain in review. The key stays in the server environment.
 
 ## Limitations
 

@@ -5,13 +5,15 @@
   "description": "Inspectable local payment intent classification and retrieval lab",
   "scripts": {
     "dev": "node scripts/serve.cjs",
-    "check": "node --check src/engine.js && node --check src/data.js && node --check src/model.js && node --check src/app.js && node --check scripts/train.cjs",
+    "check": "node --check src/engine.js && node --check src/data.js && node --check src/model.js && node --check src/app.js && node --check server/gemini.cjs && node --check scripts/serve.cjs && node --check scripts/train.cjs",
     "build": "node scripts/build.cjs",
     "test": "playwright test",
     "screenshots": "node scripts/capture.cjs",
     "train": "node scripts/train.cjs",
-    "test:unit": "node --test tests/engine.test.cjs",
-    "evaluate": "node scripts/evaluate.cjs"
+    "test:unit": "node --test tests/engine.test.cjs tests/gemini.test.cjs",
+    "evaluate": "node scripts/evaluate.cjs",
+    "start": "node scripts/serve.cjs --production",
+    "start:local": "node --env-file=.env scripts/serve.cjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

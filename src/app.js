@@ -56,10 +56,12 @@ let selectedCell = null;
 let knowledgeQuery = "";
 let knowledgeFilter = "all";
 let nextId = 1;
+let useGemini = false;
+const aiEnabled = Boolean(window.PayReliefConfig?.aiEnabled);
 
 function makeRun(text, source) {
   const result = runtime.analyze(text);
-  return { id: nextId++, text, result, source, time: new Date(), review: "" };
+  return { id: nextId++, text, result, source, time: new Date(), review: "", guidance: { mode: "local", reason: "not-requested" } };
 }
 [samples[1], samples[2], samples[3]].forEach((text) => runs.unshift(makeRun(text, "Example")));
 function showToast(message) {
@@ -187,6 +189,8 @@ function triageView() {
       <form id="triageForm"><label for="triageInput">Issue text</label><textarea id="triageInput" maxlength="1500" rows="7" required placeholder="Describe a fictional payment issue…">${esc(input)}</textarea>
       <div class="input-meta"><span>English, Hindi or Marathi</span><span id="charCount">${input.length}/1500</span></div>
       <label for="sampleSelect">Load an example</label><select id="sampleSelect"><option value="">Choose a sample…</option>${samples.map((s, i) => `<option value="${i}">${esc(s)}</option>`).join("")}</select>
+      ${aiEnabled ? `<label class="ai-option"><input type="checkbox" id="useGemini" ${useGemini ? "checked" : ""}><span>Use Gemini for guidance<small>Sends this fictional description and matching references to Google.</small></span></label>`
+        : '<p class="ai-availability">Gemini is not configured. Local guidance remains available.</p>'}
       <button class="primary-button run-button" type="submit">${icon("play", 17)} Run inference</button></form>
       <div class="info-box">${icon("info", 17)}<span>Use fictional text. Runs remain in this page session and are cleared on reload.</span></div></section>
       <div id="resultArea">${resultView(activeResult)}</div>
@@ -205,6 +209,7 @@ function resultView(run) {
     <h3 class="minor-heading">Contributing features</h3><div class="feature-chips">${r.contributions.length ? r.contributions.map((c) => `<span>${esc(c.term)}</span>`).join("") : "<span>No known word features</span>"}</div>
     <h3 class="minor-heading">Retrieved evidence</h3>
     ${r.evidence.length ? r.evidence.map((doc) => `<article class="evidence-card"><div><strong>${esc(doc.title)}</strong><span>${doc.score.toFixed(2)} sim.</span></div><p>${esc(doc.text)}</p></article>`).join("") : '<p class="muted-note">No matching article features found.</p>'}
+    <div id="guidanceArea">${guidanceView(run.guidance)}</div>
     <form id="reviewForm" class="review-form"><label for="reviewLabel">Human review label</label><div><select id="reviewLabel" required><option value="">Select actual intent</option>${data.intents.map((i) => `<option value="${i.id}" ${run.review === i.id ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select><button class="secondary-button" type="submit">Save label</button></div></form>
     <details class="output-details"><summary>Support case summary</summary>
       <label for="caseSummary">Copy-ready case</label><textarea id="caseSummary" rows="6" readonly>${esc(caseSummary(run))}</textarea>
@@ -223,6 +228,46 @@ Thank you,
 [Name]</textarea><button class="secondary-button" data-copy="emailTemplate">Copy email</button></details>` : ""}
   </section>`;
 }
+function guidanceView(guidance) {
+  if (guidance.mode === "pending") return '<div class="guidance-card"><strong>Gemini is preparing guidance…</strong><p>Local results remain available above.</p></div>';
+  if (guidance.mode === "gemini") return `<div class="guidance-card"><span class="guidance-label">Gemini guidance</span>
+    <p>${esc(guidance.guidance.summary)}</p><ol>${guidance.guidance.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <small>Generated from the retrieved references. Verify before use.</small></div>`;
+  const reasons = { unavailable: "Gemini was unavailable", "invalid-response": "Gemini returned an unusable response",
+    capacity: "The demo capacity limit was reached", review: "This case requires human review", "not-configured": "Gemini is not configured" };
+  const reason = reasons[guidance.reason];
+  return `<div class="guidance-card local-guidance"><span class="guidance-label">Local guidance</span>
+    <p>${reason ? esc(reason) + ". " : ""}Use the retrieved references above.${guidance.reason === "review" ? " Review the intent before proceeding." : ""}</p></div>`;
+}
+async function requestGuidance(run) {
+  run.guidance = { mode: "pending" };
+  if (page === "triage" && activeResult === run) byId("guidanceArea").innerHTML = guidanceView(run.guidance);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(new URL("./api/guidance", location.href), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: run.text }), signal: controller.signal
+    });
+    if (!response.ok) throw new Error("Guidance unavailable");
+    const value = await response.json();
+    const g = value.guidance;
+    if (value.mode === "gemini" && typeof g?.summary === "string" && g.summary.length <= 500 &&
+      Array.isArray(g.steps) && g.steps.length > 0 && g.steps.length <= 4 &&
+      g.steps.every((s) => typeof s === "string" && s.length <= 280)) {
+      run.guidance = { mode: "gemini", guidance: g };
+    } else {
+      run.guidance = { mode: "local", reason: value.mode === "local" ? value.reason : "invalid-response" };
+    }
+  } catch { run.guidance = { mode: "local", reason: "unavailable" }; }
+  finally {
+    clearTimeout(timer);
+    if (page === "triage" && activeResult === run && byId("guidanceArea")) {
+      byId("guidanceArea").innerHTML = guidanceView(run.guidance);
+      if (byId("caseSummary")) byId("caseSummary").value = caseSummary(run);
+    }
+  }
+}
 function caseSummary(run) {
   const r = run.result;
   return `PayRelief case #${run.id}
@@ -233,7 +278,8 @@ Model score: ${percent(r.ranking[0].score)} (uncalibrated)
 Owner: ${intent(r.best).owner}
 Reference guidance:
 ${r.evidence.map((doc) => "- " + doc.title + ": " + doc.text).join("\n")}
-Review label: ${run.review ? nameOf(run.review) : "Not assigned"}`;
+Review label: ${run.review ? nameOf(run.review) : "Not assigned"}${run.guidance.mode === "gemini"
+    ? "\n\nGemini guidance: " + run.guidance.guidance.summary + "\n" + run.guidance.guidance.steps.map((s) => "- " + s).join("\n") : ""}`;
 }
 function historyView() {
   return `<div class="content-wrap">${pageIntro("SESSION ACTIVITY", "Run history", "Inspect the analyses generated in this browser session.",
@@ -327,7 +373,9 @@ document.addEventListener("submit", (event) => {
     if (!input) { showToast("Enter an issue description"); return; }
     activeResult = makeRun(input, "Manual");
     runs.unshift(activeResult);
+    if (aiEnabled && useGemini && !activeResult.result.accepted) activeResult.guidance = { mode: "local", reason: "review" };
     byId("resultArea").innerHTML = resultView(activeResult);
+    if (aiEnabled && useGemini && activeResult.result.accepted) requestGuidance(activeResult);
     if (window.innerWidth < 900) byId("resultArea").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   if (event.target.id === "reviewForm") {
@@ -344,6 +392,7 @@ document.addEventListener("input", (event) => {
   if (event.target.id === "knowledgeSearch") { knowledgeQuery = event.target.value; renderKnowledgeResults(); }
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "useGemini") useGemini = event.target.checked;
   if (event.target.id === "sampleSelect" && event.target.value !== "") {
     input = samples[Number(event.target.value)];
     byId("triageInput").value = input;
